@@ -1,0 +1,30 @@
+from dataclasses import dataclass
+from pathlib import Path
+
+ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
+
+
+@dataclass(frozen=True, slots=True)
+class AppPaths:
+    data_dir: Path
+    log_dir: Path
+
+    @property
+    def database(self) -> Path:
+        return self.data_dir / "instant_gaming.sqlite3"
+
+    @property
+    def settings_file(self) -> Path:
+        return self.data_dir / "settings.json"
+
+    @property
+    def log_file(self) -> Path:
+        return self.log_dir / "decky-instant-gaming.log"
+
+    @property
+    def scripts_dir(self) -> Path:
+        return ASSETS_DIR / "js"
+
+    @property
+    def logo_file(self) -> Path:
+        return ASSETS_DIR / "ig-logo.png"

@@ -1,0 +1,107 @@
+import re
+from enum import IntEnum
+
+from decky_ig.domain.models import CatalogEntry
+from decky_ig.domain.title import normalize
+
+PRODUCT_URL = re.compile(
+    r"^https://www\.instant-gaming\.com/fr/\d+-(?:acheter|telecharger)-([a-z0-9-]+)/?$"
+)
+CATALOG_FORMAT = 6
+MAX_REPEAT = 4
+LEADING_LAUNCHER = ["jeu", "steam"]
+LAUNCHER_WORDS = frozenset({"connect", "games", "launcher", "social", "club", "com"})
+PLATFORM_TOKENS = frozenset({"pc", "mac", "linux", "jeu"})
+EUROPE_TOKENS = frozenset({"europe", "eu"})
+GLOBAL_TOKENS = frozenset({"global", "ww"})
+
+
+class Launcher(IntEnum):
+    STEAM = 0
+    UBISOFT = 10
+    UPLAY = 10
+    ROCKSTAR = 10
+    GOG = 20
+
+    @classmethod
+    def of(cls, token: str) -> "Launcher | None":
+        return cls.__members__.get(token.upper())
+
+
+class RegionRank(IntEnum):
+    EUROPE_ONLY = 0
+    EUROPE_SHARED = 1
+    NO_REGION = 2
+
+    @classmethod
+    def of(cls, region: list[str]) -> "RegionRank | None":
+        tokens = set(region)
+        if not tokens:
+            return cls.NO_REGION
+        if tokens <= EUROPE_TOKENS:
+            return cls.EUROPE_ONLY
+        if tokens & (EUROPE_TOKENS | GLOBAL_TOKENS):
+            return cls.EUROPE_SHARED
+        return None
+
+
+class SlugName:
+    @staticmethod
+    def strip_platforms(tokens: list[str]) -> list[str]:
+        end = len(tokens)
+        while end and tokens[end - 1] in PLATFORM_TOKENS:
+            end -= 1
+        return tokens[:end]
+
+    @staticmethod
+    def collapse_repeats(tokens: list[str]) -> list[str]:
+        for size in range(1, MAX_REPEAT + 1):
+            if len(tokens) >= 2 * size and tokens[-size:] == tokens[-2 * size : -size]:
+                return tokens[:-size]
+        return tokens
+
+    @classmethod
+    def key(cls, tokens: list[str]) -> str:
+        return normalize("".join(cls.collapse_repeats(tokens)))
+
+
+class SlugParser:
+    def parse(self, url: str) -> CatalogEntry | None:
+        match = PRODUCT_URL.match(url)
+        if match is None:
+            return None
+        tokens = match.group(1).split("-")
+        leading = self._leading_name(tokens)
+        if leading is not None:
+            return self._entry(leading, url, RegionRank.NO_REGION)
+        return self._launcher_entry(tokens, url)
+
+    def _launcher_entry(self, tokens: list[str], url: str) -> CatalogEntry | None:
+        split = self._last_launcher(tokens)
+        rank = None if split is None else self._rank(tokens, split)
+        if split is None or rank is None:
+            return None
+        return self._entry(SlugName.strip_platforms(tokens[:split]), url, rank)
+
+    @staticmethod
+    def _last_launcher(tokens: list[str]) -> int | None:
+        found = [i for i, token in enumerate(tokens) if Launcher.of(token) is not None]
+        return found[-1] if found else None
+
+    @staticmethod
+    def _rank(tokens: list[str], split: int) -> int | None:
+        region = [t for t in tokens[split + 1 :] if t not in LAUNCHER_WORDS]
+        rank = RegionRank.of(region)
+        launcher = Launcher.of(tokens[split])
+        return None if rank is None or launcher is None else rank + launcher
+
+    @staticmethod
+    def _leading_name(tokens: list[str]) -> list[str] | None:
+        head = len(LEADING_LAUNCHER)
+        if len(tokens) > head and tokens[:head] == LEADING_LAUNCHER:
+            return tokens[head:]
+        return None
+
+    @staticmethod
+    def _entry(name: list[str], url: str, rank: int) -> CatalogEntry:
+        return CatalogEntry(SlugName.key(name), url, int(rank))

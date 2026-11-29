@@ -1,0 +1,61 @@
+from datetime import UTC, datetime, timedelta
+
+from decky_ig.domain.errors import ProviderUnavailableError
+from decky_ig.domain.models import GameRef, PriceQuote
+
+
+class FakeProvider:
+    def __init__(self, *, fail: bool = False) -> None:
+        self.calls: list[int] = []
+        self.fail = fail
+
+    async def find(self, game: GameRef) -> PriceQuote | None:
+        self.calls.append(game.app_id)
+        if self.fail:
+            raise ProviderUnavailableError
+        return PriceQuote("https://example.test", game.app_id * 100)
+
+
+class FakeGateway:
+    def __init__(self, games: list[GameRef]) -> None:
+        self.games = games
+        self.rendered: list[set[int]] = []
+        self.refresh_requests: list[int] = []
+
+    async def read_games(self) -> list[GameRef]:
+        return self.games
+
+    async def take_refresh_requests(self) -> list[int]:
+        taken, self.refresh_requests = self.refresh_requests, []
+        return taken
+
+    async def read_all_games(self) -> list[GameRef]:
+        return self.games
+
+    async def render(self, quotes: dict[int, PriceQuote]) -> None:
+        self.rendered.append(set(quotes))
+
+    async def dump_price_block(self) -> str:
+        return ""
+
+
+class FakeFetcher:
+    def __init__(self, pages: dict[str, str]) -> None:
+        self.pages = pages
+        self.calls: list[str] = []
+
+    async def get_bytes(self, url: str) -> bytes | None:
+        self.calls.append(url)
+        page = self.pages.get(url)
+        return None if page is None else page.encode()
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = datetime(2026, 1, 1, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.now
+
+    def advance(self, delta: timedelta) -> None:
+        self.now += delta

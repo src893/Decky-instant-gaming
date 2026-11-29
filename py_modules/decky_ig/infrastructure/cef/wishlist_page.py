@@ -1,0 +1,60 @@
+import json
+
+from decky_ig.domain.models import GameRef, PriceQuote
+from decky_ig.domain.pricing import format_price
+from decky_ig.infrastructure.cef.client import CefClient, CefTab
+from decky_ig.infrastructure.cef.rows import to_games
+from decky_ig.infrastructure.cef.scripts import Script, ScriptLibrary
+from decky_ig.infrastructure.cef.scroll_scanner import ScrollScanner
+
+WISHLIST_MARKER = "store.steampowered.com/wishlist"
+
+
+def _to_entry(quote: PriceQuote) -> dict[str, object]:
+    return {"text": format_price(quote.price_cents), "inStock": quote.in_stock}
+
+
+class WishlistPage:
+    def __init__(self, client: CefClient, scripts: ScriptLibrary, logo: str) -> None:
+        self._client = client
+        self._scripts = scripts
+        self._logo = logo
+        self._scroll = ScrollScanner(client, scripts)
+
+    async def read_games(self) -> list[GameRef] | None:
+        tab = await self._tab()
+        if tab is None:
+            return None
+        rows = await self._client.evaluate(tab, self._scripts.build(Script.EXTRACT))
+        return to_games(rows)
+
+    async def read_all_games(self) -> list[GameRef] | None:
+        tab = await self._tab()
+        return None if tab is None else await self._scroll.scan(tab)
+
+    async def take_refresh_requests(self) -> list[int]:
+        tab = await self._tab()
+        if tab is None:
+            return []
+        ids = await self._client.evaluate(tab, self._scripts.build(Script.TAKE_REFRESH))
+        return [int(i) for i in ids] if isinstance(ids, list) else []
+
+    async def render(self, quotes: dict[int, PriceQuote]) -> None:
+        tab = await self._tab()
+        if tab is None:
+            return
+        prices = {str(i): _to_entry(q) for i, q in quotes.items()}
+        payload = {"logo": self._logo, "prices": prices}
+        script = self._scripts.build(Script.RENDER, payload)
+        await self._client.evaluate(tab, script)
+
+    async def dump_price_block(self) -> str:
+        tab = await self._tab()
+        if tab is None:
+            return ""
+        report = await self._client.evaluate(tab, self._scripts.build(Script.DUMP))
+        return json.dumps(report, ensure_ascii=False)
+
+    async def _tab(self) -> CefTab | None:
+        tabs = await self._client.tabs()
+        return next((t for t in tabs if WISHLIST_MARKER in t.url), None)

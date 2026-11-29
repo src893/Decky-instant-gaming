@@ -1,0 +1,65 @@
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from decky_ig.domain.models import CacheEntry, CatalogEntry, PriceQuote
+from decky_ig.domain.settings import Settings
+from decky_ig.infrastructure.json_settings import JsonSettingsStore
+from decky_ig.infrastructure.sqlite.catalog_store import SqliteCatalogStore
+from decky_ig.infrastructure.sqlite.database import Database
+from decky_ig.infrastructure.sqlite.quote_store import SqliteQuoteStore
+
+NOW = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def test_quote_round_trip(tmp_path: Path) -> None:
+    store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
+    store.put(1, CacheEntry(PriceQuote("u", 1499), NOW))
+    store.put(2, CacheEntry(None, NOW))
+    assert store.get(1) == CacheEntry(PriceQuote("u", 1499), NOW)
+    assert store.get(2) == CacheEntry(None, NOW)
+    store.clear()
+    assert store.get(1) is None
+
+
+def test_out_of_stock_flag_survives_the_store(tmp_path: Path) -> None:
+    store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
+    store.put(1, CacheEntry(PriceQuote("u", 0, in_stock=False), NOW))
+    assert store.get(1) == CacheEntry(PriceQuote("u", 0, in_stock=False), NOW)
+
+
+def test_catalog_prefers_lowest_rank(tmp_path: Path) -> None:
+    store = SqliteCatalogStore(Database(tmp_path / "db.sqlite3"), 1)
+    assert store.refreshed_at() is None
+    entries = [CatalogEntry("game", "row", 1), CatalogEntry("game", "eu", 0)]
+    store.replace_all(entries, NOW)
+    assert store.find("game") == "eu"
+    assert store.find("missing") is None
+    assert store.refreshed_at() == NOW
+
+
+def test_catalog_from_an_older_format_is_stale(tmp_path: Path) -> None:
+    database = Database(tmp_path / "db.sqlite3")
+    SqliteCatalogStore(database, 1).replace_all([CatalogEntry("game", "u", 0)], NOW)
+    assert SqliteCatalogStore(database, 1).refreshed_at() == NOW
+    assert SqliteCatalogStore(database, 2).refreshed_at() is None
+
+
+def test_settings_persist(tmp_path: Path) -> None:
+    store = JsonSettingsStore(tmp_path / "s.json")
+    assert store.load() == Settings()
+    store.save(Settings(enabled=False, ttl_hours=24, language="fr"))
+    assert store.load().language == "fr"
+
+
+def test_settings_reject_unknown_values() -> None:
+    with pytest.raises(ValueError, match="ttl_hours"):
+        Settings(ttl_hours=5)
+
+
+def test_quotes_stored_by_another_format_are_dropped(tmp_path: Path) -> None:
+    database = Database(tmp_path / "db.sqlite3")
+    SqliteQuoteStore(database, 1).put(1, CacheEntry(PriceQuote("u", 1499), NOW))
+    assert SqliteQuoteStore(database, 1).get(1) is not None
+    assert SqliteQuoteStore(database, 2).get(1) is None

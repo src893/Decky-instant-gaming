@@ -1,0 +1,26 @@
+{
+  "name": "decky-instant-gaming",
+  "version": "1.0.0",
+  "description": "Instant Gaming prices inside the Steam wishlist",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w",
+    "typecheck": "tsc --noEmit",
+    "test:js": "node --test \"tests/js/*.test.mjs\""
+  },
+  "license": "BSD-3-Clause",
+  "dependencies": {
+    "@decky/api": "^1.1.2",
+    "react-icons": "^5.3.0"
+  },
+  "devDependencies": {
+    "@decky/rollup": "^1.0.2",
+    "@decky/ui": "^4.11.0",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0",
+    "jsdom": "^31.0.1",
+    "rollup": "^4.22.5",
+    "typescript": "^5.6.2"
+  }
+}

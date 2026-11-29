@@ -1,0 +1,34 @@
+from dataclasses import dataclass
+from datetime import datetime
+
+
+@dataclass(frozen=True, slots=True)
+class GameRef:
+    app_id: int
+    title: str
+
+
+@dataclass(frozen=True, slots=True)
+class PriceQuote:
+    url: str
+    price_cents: int
+    in_stock: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class CacheEntry:
+    quote: PriceQuote | None
+    fetched_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class CatalogEntry:
+    name_key: str
+    url: str
+    rank: int
+
+
+@dataclass(frozen=True, slots=True)
+class Outcome:
+    app_id: int
+    quote: PriceQuote | None

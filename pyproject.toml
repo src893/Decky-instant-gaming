@@ -1,0 +1,39 @@
+[project]
+name = "decky-instant-gaming"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+src = ["py_modules"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D",
+    "CPY",
+    "TD",
+    "FIX",
+    "TC",
+    "COM812",
+    "ISC001",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"main.py" = ["INP001"]
+"tools/*" = ["INP001"]
+"tests/*" = ["INP001", "S101", "PLR2004", "SLF001"]
+
+[tool.pytest.ini_options]
+pythonpath = ["py_modules", "."]
+testpaths = ["tests"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 6
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 6
+max-returns = 4
+max-statements = 12

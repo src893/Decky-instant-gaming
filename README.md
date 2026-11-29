@@ -1,0 +1,105 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/images/logo-dark.png">
+    <img src="assets/images/logo.png" alt="Instant Gaming" width="480">
+  </picture>
+</p>
+
+<h1 align="center">Decky Instant Gaming</h1>
+
+<p align="center">
+  See the <a href="https://www.instant-gaming.com">Instant Gaming</a> price right next to the Steam price in your Steam wishlist.
+</p>
+
+## Description
+
+**Decky Instant Gaming** is a [Decky Loader](https://decky.xyz) plugin for SteamOS (Steam Deck, Steam Machine). It adds the Instant Gaming logo and its price in euros to the right of Steam's own price block on every wishlist entry, so you can spot the cheapest place to buy a game at a glance.
+
+- Instant Gaming price shown with the same look as Steam's price, no account or login required.
+- Out-of-stock games get a dimmed "Out of stock" badge instead of a misleading price.
+- Supports Steam, Ubisoft Connect, Rockstar and GOG keys (Steam keys win when several exist).
+- Tap the Instant Gaming logo on a game to refresh its price (with a confirmation dialog).
+- Scan your whole wishlist in one go from the Quick Access Menu, even with hundreds of games.
+- Prices are cached in a small local database, with a configurable refresh delay (1 hour to 7 days).
+- Polite by design: public sitemap only, `robots.txt` respected, one request per second.
+- English and French interface.
+
+## Installation
+
+Requirements: a Steam Deck or a SteamOS device with [Decky Loader](https://decky.xyz) installed.
+
+1. Download `Decky-instant-gaming.zip` from the [latest release](../../releases/latest).
+2. In Decky Loader, open **Settings → General** and enable **Developer mode**.
+3. Open **Settings → Developer** and enable **Allow Remote CEF Debugging** (the plugin needs it to read your wishlist page).
+4. Still in **Developer**, choose **Install Plugin from ZIP File** and select the downloaded zip.
+5. Open your wishlist in the Steam store: the Instant Gaming prices appear within a few seconds.
+   For a large wishlist, open the plugin in the Quick Access Menu and press **Scan the whole wishlist**.
+
+<details>
+<summary>Manual installation</summary>
+
+```bash
+unzip Decky-instant-gaming.zip -d /tmp
+sudo cp -r /tmp/Decky-instant-gaming /home/deck/homebrew/plugins/
+sudo systemctl restart plugin_loader
+```
+
+</details>
+
+<p align="center">
+  <img src="assets/images/screenshot.jpg" alt="Instant Gaming prices in the Steam wishlist" width="720">
+</p>
+
+## Quick Access Menu
+
+| Setting | Role |
+|---|---|
+| Show Instant Gaming prices | Enable or disable the plugin |
+| Price refresh delay | 1 hour, 6 hours, 1 day, 3 days or 7 days |
+| Scan the whole wishlist | Resolve every game, then show all badges at once |
+| Language | English or French (interface only) |
+| Clear price cache | Empty the local price database |
+| Reset plugin logs | Empty `decky-instant-gaming.log` |
+| Log wishlist layout | Write the structure of a wishlist row to the log (for bug reports) |
+
+## Known limitations
+
+- Matching relies on the game title. Editions and titles that differ between Steam and Instant Gaming are skipped rather than guessed.
+- Only games sold on Steam-compatible launchers by Instant Gaming get a badge (Battle.net and Xbox titles do not).
+- The Steam wishlist markup can change with a client update.
+- Prices are shown in euros only.
+
+## Development
+
+```bash
+pip install ruff pytest aiohttp
+ruff check . && ruff format --check .
+python tools/check_sizes.py py_modules main.py tools tests
+pytest
+
+npm ci
+npm run typecheck
+npm run test:js
+npm run build
+```
+
+Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) is enforced by `tests/test_architecture.py`.
+
+```
+main.py                     Decky entry point (thin)
+py_modules/decky_ig/
+  domain/                   models, enums, ports, pure rules
+  application/              use cases, cache decorator, watcher, facade
+  infrastructure/           SQLite, HTTP, Instant Gaming, CEF bridge
+  assets/                   injected JavaScript and logo
+src/                        Quick Access Menu (React)
+tests/                      pytest and node:test
+```
+
+## License
+
+Released under the [BSD 3-Clause License](LICENSE).
+
+## Disclaimer
+
+This is an unofficial project. It is not affiliated with, or endorsed by, Instant Gaming or Valve. "Instant Gaming" and its logo are trademarks of their respective owner and are not covered by the license above.
