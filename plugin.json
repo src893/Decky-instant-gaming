@@ -11,8 +11,7 @@
       "handheld-gaming",
       "linux-gaming"
     ],
-    "description": "
-    Shows the Instant Gaming price (with stock status) beside the Steam price in your Steam store and wishlist.",
-    "image": "https://opengraph.githubassets.com/1/Hardcpp/Decky-instant-gaming"
+    "description": "Shows the Instant Gaming price (with stock status) beside the Steam price in your Steam store and wishlist.",
+    "image": "https://opengraph.githubassets.com/1/src893/Decky-instant-gaming"
   }
 }
