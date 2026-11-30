@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/images/logo-dark.png">
-    <img src="assets/images/logo.png" alt="Instant Gaming" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo.png" alt="Instant Gaming" width="480">
   </picture>
 </p>
 
@@ -47,7 +47,7 @@ sudo systemctl restart plugin_loader
 </details>
 
 <p align="center">
-  <img src="assets/images/screenshot.jpg" alt="Instant Gaming prices in the Steam wishlist" width="720">
+  <img src="assets/screenshot.jpg" alt="Instant Gaming prices in the Steam wishlist" width="720">
 </p>
 
 ## Quick Access Menu
