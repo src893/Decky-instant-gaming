@@ -8,6 +8,14 @@
 <h1 align="center">Decky Instant Gaming</h1>
 
 <p align="center">
+  <img src="assets/stores/steam.png" alt="Steam" title="Steam" width="48" height="48">&nbsp;&nbsp;
+  <img src="assets/stores/epic-games.png" alt="Epic Games" title="Epic Games" width="48" height="48">&nbsp;&nbsp;
+  <img src="assets/stores/ubisoft.png" alt="Ubisoft Connect" title="Ubisoft Connect" width="48" height="48">&nbsp;&nbsp;
+  <img src="assets/stores/gog.png" alt="GOG" title="GOG" width="48" height="48">&nbsp;&nbsp;
+  <img src="assets/stores/rockstar.png" alt="Rockstar Games" title="Rockstar Games" width="48" height="48">
+</p>
+
+<p align="center">
   See the <a href="https://www.instant-gaming.com">Instant Gaming</a> price right next to the Steam price in your Steam wishlist.
 </p>
 
@@ -17,7 +25,7 @@
 
 - Instant Gaming price shown with the same look as Steam's price, no account or login required.
 - Out-of-stock games get a dimmed "Out of stock" badge instead of a misleading price.
-- Supports Steam, Ubisoft Connect, Rockstar and GOG keys (Steam keys win when several exist).
+- Supports Steam, Ubisoft Connect, Rockstar, Epic Games and GOG keys (Steam keys win when several exist).
 - Tap the Instant Gaming logo on a game to refresh its price (with a confirmation dialog).
 - Scan your whole wishlist in one go from the Quick Access Menu, even with hundreds of games.
 - Prices are cached in a small local database, with a configurable refresh delay (1 hour to 7 days).
@@ -99,4 +107,4 @@ Released under the [BSD 3-Clause License](LICENSE).
 
 ## Disclaimer
 
-This is an unofficial project. It is not affiliated with, or endorsed by, Instant Gaming or Valve. "Instant Gaming" and its logo are trademarks of their respective owner and are not covered by the license above.
+This is an unofficial project. It is not affiliated with, or endorsed by, Instant Gaming or Valve. "Instant Gaming", Steam, Epic Games, Ubisoft, GOG, Rockstar Games and their logos are trademarks of their respective owners, used here only to identify the supported stores, and are not covered by the license above.

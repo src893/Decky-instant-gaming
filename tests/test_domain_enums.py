@@ -35,9 +35,10 @@ def test_settings_reject_an_unknown_language() -> None:
 
 
 def test_launchers_are_ranked_steam_first() -> None:
-    assert Launcher.of("steam") < Launcher.of("ubisoft") < Launcher.of("gog")
+    assert Launcher.of("steam") < Launcher.of("ubisoft") < Launcher.of("epic")
+    assert Launcher.of("epic") < Launcher.of("gog")
     assert Launcher.of("uplay") == Launcher.of("rockstar") == Launcher.UBISOFT
-    assert Launcher.of("epic") is None
+    assert Launcher.of("nintendo") is None
 
 
 @pytest.mark.parametrize(
