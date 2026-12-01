@@ -72,16 +72,13 @@ sudo systemctl restart plugin_loader
 ## Development
 
 ```bash
-pip install ruff pytest aiohttp
-ruff check . && ruff format --check .
-python tools/check_sizes.py py_modules main.py tools tests
-pytest
-
-npm ci
-npm run typecheck
-npm run test:js
-npm run build
+tools/setup_dev.sh                    # tooling, JS deps and git hooks (once)
+pre-commit run --all-files            # fast checks, run on every commit
+pre-commit run --all-files --hook-stage pre-push   # + tests and build
 ```
+
+The hooks mirror the CI: ruff, size limits, manifest check and `tsc` on commit;
+`pytest`, the JS tests and the rollup build on push.
 
 Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) is enforced by `tests/test_architecture.py`.
 

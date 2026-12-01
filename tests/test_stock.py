@@ -4,8 +4,10 @@ import pytest
 
 from decky_ig.domain.models import GameRef
 from decky_ig.domain.title import bridge_key, candidate_keys
-from decky_ig.infrastructure.instant_gaming.price_parser import (
-    is_out_of_stock,
+from decky_ig.infrastructure.instant_gaming.extraction.evidence import PageEvidence
+from decky_ig.infrastructure.instant_gaming.extraction.stock import (
+    Availability,
+    default_stock_chain,
 )
 from decky_ig.infrastructure.instant_gaming.provider import InstantGamingProvider
 
@@ -40,7 +42,8 @@ def _find(html: str) -> object:
     [(SOLD_OUT, True), (IN_STOCK, False), ("<html></html>", False)],
 )
 def test_out_of_stock_detection(html: str, *, expected: bool) -> None:
-    assert is_out_of_stock(html) is expected
+    verdict = default_stock_chain().detect(PageEvidence(html, None))
+    assert (verdict is Availability.SOLD_OUT) is expected
 
 
 def test_zero_price_is_reported_as_out_of_stock() -> None:

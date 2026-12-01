@@ -4,11 +4,14 @@ import pytest
 
 from decky_ig.domain.settings import Language, Settings, TtlHours
 from decky_ig.infrastructure.cef.scripts import Script, ScriptLibrary
-from decky_ig.infrastructure.instant_gaming.price_parser import (
-    Availability,
-    listed_availability,
+from decky_ig.infrastructure.instant_gaming.extraction.evidence import PageEvidence
+from decky_ig.infrastructure.instant_gaming.extraction.quote_builder import (
+    default_quote_builder,
 )
-from decky_ig.infrastructure.instant_gaming.provider import QuoteBuilder
+from decky_ig.infrastructure.instant_gaming.extraction.stock import (
+    Availability,
+    default_stock_chain,
+)
 from decky_ig.infrastructure.instant_gaming.slugs import Launcher, RegionRank
 
 IN_STOCK = "<span> En stock </span>"
@@ -52,20 +55,21 @@ def test_region_ranks(region: list[str], expected: RegionRank | None) -> None:
 
 
 def test_availability_follows_the_page_signals() -> None:
-    assert listed_availability(IN_STOCK) is Availability.IN_STOCK
-    assert listed_availability(ALERT) is Availability.SOLD_OUT
-    assert listed_availability("nothing") is Availability.UNKNOWN
+    chain = default_stock_chain()
+    assert chain.detect(PageEvidence(IN_STOCK, None)) is Availability.IN_STOCK
+    assert chain.detect(PageEvidence(ALERT, None)) is Availability.SOLD_OUT
+    assert chain.detect(PageEvidence("x", None)) is Availability.UNKNOWN
 
 
 def test_quote_builder_trusts_the_stock_label_over_the_price() -> None:
     html = f'itemprop="price" content="12.50" {ALERT}'
-    quote = QuoteBuilder().build("u", html)
+    quote = default_quote_builder().build("u", html)
     assert quote is not None
     assert (quote.price_cents, quote.in_stock) == (1250, False)
 
 
 def test_quote_builder_without_price_or_label_gives_nothing() -> None:
-    assert QuoteBuilder().build("u", "<html></html>") is None
+    assert default_quote_builder().build("u", "<html></html>") is None
 
 
 def test_script_library_wraps_common_and_body(tmp_path: Path) -> None:

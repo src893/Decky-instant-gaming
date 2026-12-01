@@ -3,7 +3,7 @@ import asyncio
 import pytest
 from tests.fakes import FakeFetcher
 
-from decky_ig.infrastructure.instant_gaming.price_parser import price_hints
+from decky_ig.infrastructure.instant_gaming.extraction.diagnostics import price_hints
 from decky_ig.infrastructure.instant_gaming.sitemap import (
     SITEMAP_URL,
     SitemapReader,

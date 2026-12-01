@@ -1,6 +1,6 @@
 import pytest
 
-from decky_ig.infrastructure.instant_gaming.price_parser import parse_price_cents
+from decky_ig.infrastructure.instant_gaming.extraction.price import default_price_chain
 from decky_ig.infrastructure.instant_gaming.robots import RobotsPolicy
 from decky_ig.infrastructure.instant_gaming.slugs import SlugParser
 
@@ -21,7 +21,7 @@ AGENT = "decky-instant-gaming/0.1 (test)"
     ],
 )
 def test_parse_price(html: str, cents: int | None) -> None:
-    assert parse_price_cents(html) == cents
+    assert default_price_chain().extract(html) == cents
 
 
 def test_product_url_is_parsed() -> None:
