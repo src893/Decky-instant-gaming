@@ -1,0 +1,15 @@
+{
+  "enable": "Afișează prețurile Instant Gaming",
+  "enableHint": "Adaugă prețul lângă prețul Steam în lista ta de dorințe",
+  "ttl": "Interval de actualizare a prețurilor",
+  "maintenance": "Întreținere",
+  "scan": "Scanează toată lista de dorințe",
+  "scanDone": "Jocuri cu preț Instant Gaming: {matched} / {total}",
+  "clearCache": "Golește memoria cache a prețurilor",
+  "cacheCleared": "Memoria cache a prețurilor a fost golită",
+  "resetLogs": "Resetează jurnalele pluginului",
+  "logsReset": "Jurnalele pluginului au fost resetate",
+  "dumpLayout": "Înregistrează aspectul listei de dorințe",
+  "layoutDumped": "Aspectul a fost scris în jurnalul pluginului",
+  "failed": "Acțiunea a eșuat, verifică jurnalul pluginului"
+}

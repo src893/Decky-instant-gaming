@@ -1,0 +1,15 @@
+{
+  "enable": "Afficher les prix Instant Gaming",
+  "enableHint": "Ajoute le prix à côté du prix Steam dans votre liste de souhaits",
+  "ttl": "Délai d'actualisation des prix",
+  "maintenance": "Maintenance",
+  "scan": "Scanner toute la liste de souhaits",
+  "scanDone": "Jeux avec un prix Instant Gaming : {matched} / {total}",
+  "clearCache": "Vider le cache des prix",
+  "cacheCleared": "Cache des prix vidé",
+  "resetLogs": "Réinitialiser les journaux du plugin",
+  "logsReset": "Journaux du plugin réinitialisés",
+  "dumpLayout": "Journaliser la structure de la liste",
+  "layoutDumped": "Structure écrite dans le journal du plugin",
+  "failed": "Échec de l'action, consultez le journal du plugin"
+}

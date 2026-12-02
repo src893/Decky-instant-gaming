@@ -1,0 +1,15 @@
+{
+  "enable": "显示 Instant Gaming 价格",
+  "enableHint": "在愿望单中的 Steam 价格旁边显示价格",
+  "ttl": "价格刷新间隔",
+  "maintenance": "维护",
+  "scan": "扫描整个愿望单",
+  "scanDone": "有 Instant Gaming 价格的游戏：{matched} / {total}",
+  "clearCache": "清除价格缓存",
+  "cacheCleared": "价格缓存已清除",
+  "resetLogs": "重置插件日志",
+  "logsReset": "插件日志已重置",
+  "dumpLayout": "记录愿望单布局",
+  "layoutDumped": "布局已写入插件日志",
+  "failed": "操作失败，请查看插件日志"
+}

@@ -1,0 +1,15 @@
+{
+  "enable": "Instant-Gaming-Preise anzeigen",
+  "enableHint": "Zeigt den Preis neben dem Steam-Preis in deiner Wunschliste an",
+  "ttl": "Aktualisierungsintervall der Preise",
+  "maintenance": "Wartung",
+  "scan": "Gesamte Wunschliste scannen",
+  "scanDone": "Spiele mit Instant-Gaming-Preis: {matched} / {total}",
+  "clearCache": "Preis-Cache leeren",
+  "cacheCleared": "Preis-Cache geleert",
+  "resetLogs": "Plugin-Protokolle zurücksetzen",
+  "logsReset": "Plugin-Protokolle zurückgesetzt",
+  "dumpLayout": "Wunschlisten-Layout protokollieren",
+  "layoutDumped": "Layout in das Plugin-Protokoll geschrieben",
+  "failed": "Aktion fehlgeschlagen, siehe Plugin-Protokoll"
+}

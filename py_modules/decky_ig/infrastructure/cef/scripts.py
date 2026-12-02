@@ -19,12 +19,14 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+SHARED = ("locales", "common")
+
+
 class ScriptLibrary:
     def __init__(self, directory: Path) -> None:
         self._directory = directory
 
     def build(self, script: Script, payload: object = None) -> str:
-        common = _read(self._directory / "common.js")
-        body = _read(self._directory / f"{script}.js")
+        parts = [_read(self._directory / f"{name}.js") for name in (*SHARED, script)]
         argument = json.dumps(payload)
-        return f"((payload) => {{\n{common}\n{body}\n}})({argument})"
+        return f"((payload) => {{\n{chr(10).join(parts)}\n}})({argument})"

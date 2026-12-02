@@ -1,0 +1,15 @@
+{
+  "enable": "Hiển thị giá Instant Gaming",
+  "enableHint": "Thêm giá bên cạnh giá Steam trong danh sách mong muốn của bạn",
+  "ttl": "Khoảng thời gian làm mới giá",
+  "maintenance": "Bảo trì",
+  "scan": "Quét toàn bộ danh sách mong muốn",
+  "scanDone": "Game có giá Instant Gaming: {matched} / {total}",
+  "clearCache": "Xóa bộ nhớ đệm giá",
+  "cacheCleared": "Đã xóa bộ nhớ đệm giá",
+  "resetLogs": "Đặt lại nhật ký plugin",
+  "logsReset": "Đã đặt lại nhật ký plugin",
+  "dumpLayout": "Ghi bố cục danh sách mong muốn",
+  "layoutDumped": "Đã ghi bố cục vào nhật ký plugin",
+  "failed": "Thao tác thất bại, hãy kiểm tra nhật ký plugin"
+}

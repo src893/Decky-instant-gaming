@@ -1,11 +1,5 @@
 from dataclasses import dataclass
-from enum import IntEnum, StrEnum
-from typing import TypeVar
-
-
-class Language(StrEnum):
-    EN = "en"
-    FR = "fr"
+from enum import IntEnum
 
 
 class TtlHours(IntEnum):
@@ -16,14 +10,11 @@ class TtlHours(IntEnum):
     WEEK = 168
 
 
-Choice = TypeVar("Choice", Language, TtlHours)
-
-
-def _coerce(name: str, kind: type[Choice], value: object) -> Choice:
-    for member in kind:
+def _coerce_ttl(value: object) -> TtlHours:
+    for member in TtlHours:
         if member == value:
             return member
-    message = f"unsupported {name}: {value!r}"
+    message = f"unsupported ttl_hours: {value!r}"
     raise ValueError(message)
 
 
@@ -38,13 +29,7 @@ def _require_bool(name: str, value: object) -> bool:
 class Settings:
     enabled: bool = True
     ttl_hours: TtlHours = TtlHours.QUARTER_DAY
-    language: Language = Language.EN
 
     def __post_init__(self) -> None:
         _require_bool("enabled", self.enabled)
-        object.__setattr__(
-            self, "ttl_hours", _coerce("ttl_hours", TtlHours, self.ttl_hours)
-        )
-        object.__setattr__(
-            self, "language", _coerce("language", Language, self.language)
-        )
+        object.__setattr__(self, "ttl_hours", _coerce_ttl(self.ttl_hours))

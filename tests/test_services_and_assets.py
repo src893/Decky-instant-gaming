@@ -8,7 +8,7 @@ from tests.fakes import FakeClock
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.models import GameRef
-from decky_ig.domain.settings import Language, Settings
+from decky_ig.domain.settings import Settings, TtlHours
 from decky_ig.infrastructure.instant_gaming.catalog_refresher import CatalogRefresher
 from decky_ig.infrastructure.instant_gaming.provider import CatalogLookup
 from decky_ig.infrastructure.logo import load_logo_data_uri
@@ -31,18 +31,23 @@ class MemoryStore:
 def test_settings_service_applies_and_persists_changes() -> None:
     store = MemoryStore()
     service = SettingsService(store)
-    updated = service.update({"language": "fr", "ttl_hours": 24})
-    assert updated.language is Language.FR
+    updated = service.update({"enabled": False, "ttl_hours": 24})
+    assert updated == Settings(enabled=False, ttl_hours=TtlHours.DAY)
     assert service.ttl().total_seconds() == 24 * 3600
     assert store.saved == [updated]
-    assert service.as_dict()["language"] == "fr"
+    assert service.as_dict() == {"enabled": False, "ttl_hours": 24}
 
 
 def test_settings_service_keeps_its_state_when_a_change_is_invalid() -> None:
     service = SettingsService(MemoryStore())
-    with pytest.raises(ValueError, match="language"):
-        service.update({"language": "de"})
+    with pytest.raises(ValueError, match="ttl_hours"):
+        service.update({"ttl_hours": 5})
     assert service.current == Settings()
+
+
+def test_settings_service_rejects_unknown_settings() -> None:
+    with pytest.raises(ValueError, match="unknown setting: language"):
+        SettingsService(MemoryStore()).update({"language": "fr"})
 
 
 class FakeCatalog:

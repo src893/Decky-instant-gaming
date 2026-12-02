@@ -1,10 +1,14 @@
-import type { Language } from "../domain/settings";
-import { en } from "./en";
-import { fr } from "./fr";
+import { catalogFor } from "./catalog";
+import { fill, ttlLabel } from "./format";
+import { localeTag, type SteamLanguage } from "./languages";
 import type { Messages } from "./messages";
 
-const CATALOGS: Record<Language, Messages> = { en, fr };
-
-export function messagesFor(language: Language): Messages {
-  return CATALOGS[language];
+export function messagesFor(language: SteamLanguage): Messages {
+  const { scanDone, ...texts } = catalogFor(language);
+  const tag = localeTag(language);
+  return {
+    ...texts,
+    ttlOption: (hours) => ttlLabel(hours, tag),
+    scanDone: (total, matched) => fill(scanDone, { total, matched }),
+  };
 }

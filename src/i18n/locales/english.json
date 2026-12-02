@@ -1,0 +1,15 @@
+{
+  "enable": "Show Instant Gaming prices",
+  "enableHint": "Adds the price next to the Steam price in your wishlist",
+  "ttl": "Price refresh delay",
+  "maintenance": "Maintenance",
+  "scan": "Scan the whole wishlist",
+  "scanDone": "Games with an Instant Gaming price: {matched} / {total}",
+  "clearCache": "Clear price cache",
+  "cacheCleared": "Price cache cleared",
+  "resetLogs": "Reset plugin logs",
+  "logsReset": "Plugin logs reset",
+  "dumpLayout": "Log wishlist layout",
+  "layoutDumped": "Layout written to the plugin log",
+  "failed": "Action failed, check the plugin log"
+}

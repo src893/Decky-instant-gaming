@@ -1,0 +1,15 @@
+{
+  "enable": "Instant Gaming 가격 표시",
+  "enableHint": "위시리스트의 Steam 가격 옆에 가격을 추가합니다",
+  "ttl": "가격 갱신 주기",
+  "maintenance": "유지 관리",
+  "scan": "위시리스트 전체 검색",
+  "scanDone": "Instant Gaming 가격이 있는 게임: {matched} / {total}",
+  "clearCache": "가격 캐시 삭제",
+  "cacheCleared": "가격 캐시를 삭제했습니다",
+  "resetLogs": "플러그인 로그 초기화",
+  "logsReset": "플러그인 로그를 초기화했습니다",
+  "dumpLayout": "위시리스트 레이아웃 기록",
+  "layoutDumped": "레이아웃을 플러그인 로그에 기록했습니다",
+  "failed": "작업에 실패했습니다. 플러그인 로그를 확인하세요"
+}
