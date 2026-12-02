@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from dataclasses import asdict, replace
+from dataclasses import asdict, fields, replace
 from datetime import timedelta
 from typing import Any
 
@@ -20,6 +20,10 @@ class SettingsService:
         return timedelta(hours=self._current.ttl_hours)
 
     def update(self, changes: Mapping[str, Any]) -> Settings:
+        unknown = set(changes) - {field.name for field in fields(Settings)}
+        if unknown:
+            message = f"unknown setting: {', '.join(sorted(unknown))}"
+            raise ValueError(message)
         self._current = replace(self._current, **changes)
         self._store.save(self._current)
         return self._current

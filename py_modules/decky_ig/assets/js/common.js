@@ -10,7 +10,6 @@ const GAP = 16;
 const LAYOUT_VERSION = 10;
 const MAX_LOGO = 40;
 const DIALOG_ATTR = 'data-dig-dialog';
-const OUT_OF_STOCK = { fr: 'Hors stock', en: 'Out of stock' };
 const DIMMED = '0.55';
 const SCROLL_STEP = 0.8;
 const PERCENT = /(\d+)\s*%/;
@@ -61,19 +60,10 @@ function requestRefresh(appId) {
   window.__digRefresh = [...(window.__digRefresh ?? []), appId];
 }
 
-function localized(table) {
-  const lang = (document.documentElement.lang || navigator.language || 'en').slice(0, 2);
-  return table[lang] ?? table.en;
-}
-
 function stockLabel() {
-  return localized(OUT_OF_STOCK);
+  return pageText().outOfStock;
 }
 
-const DIALOG_TEXT = {
-  fr: { ask: 'Actualiser le prix Instant Gaming ?', yes: 'Actualiser', no: 'Annuler' },
-  en: { ask: 'Refresh the Instant Gaming price?', yes: 'Refresh', no: 'Cancel' },
-};
 const OVERLAY_CSS =
   'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;' +
   'justify-content:center;background:rgba(0,0,0,.65);';
@@ -119,7 +109,7 @@ function confirmRefresh(title, onYes) {
   overlay.setAttribute(DIALOG_ATTR, '');
   overlay.style.cssText = OVERLAY_CSS;
   overlay.addEventListener('click', (event) => event.target === overlay && closeDialog());
-  overlay.append(buildPanel(title, localized(DIALOG_TEXT), onYes));
+  overlay.append(buildPanel(title, pageText(), onYes));
   document.body.append(overlay);
   overlay.querySelector('button')?.focus();
 }

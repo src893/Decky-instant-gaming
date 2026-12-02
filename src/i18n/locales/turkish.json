@@ -1,0 +1,15 @@
+{
+  "enable": "Instant Gaming fiyatlarını göster",
+  "enableHint": "İstek listendeki Steam fiyatının yanına fiyatı ekler",
+  "ttl": "Fiyat yenileme aralığı",
+  "maintenance": "Bakım",
+  "scan": "Tüm istek listesini tara",
+  "scanDone": "Instant Gaming fiyatı olan oyunlar: {matched} / {total}",
+  "clearCache": "Fiyat önbelleğini temizle",
+  "cacheCleared": "Fiyat önbelleği temizlendi",
+  "resetLogs": "Eklenti günlüklerini sıfırla",
+  "logsReset": "Eklenti günlükleri sıfırlandı",
+  "dumpLayout": "İstek listesi düzenini günlüğe yaz",
+  "layoutDumped": "Düzen eklenti günlüğüne yazıldı",
+  "failed": "İşlem başarısız oldu, eklenti günlüğünü kontrol et"
+}

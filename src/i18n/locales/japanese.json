@@ -1,0 +1,15 @@
+{
+  "enable": "Instant Gaming の価格を表示",
+  "enableHint": "ウィッシュリストの Steam 価格の横に価格を追加します",
+  "ttl": "価格の更新間隔",
+  "maintenance": "メンテナンス",
+  "scan": "ウィッシュリスト全体をスキャン",
+  "scanDone": "Instant Gaming の価格があるゲーム：{matched} / {total}",
+  "clearCache": "価格キャッシュを消去",
+  "cacheCleared": "価格キャッシュを消去しました",
+  "resetLogs": "プラグインのログをリセット",
+  "logsReset": "プラグインのログをリセットしました",
+  "dumpLayout": "ウィッシュリストのレイアウトをログに記録",
+  "layoutDumped": "レイアウトをプラグインのログに書き込みました",
+  "failed": "操作に失敗しました。プラグインのログを確認してください"
+}

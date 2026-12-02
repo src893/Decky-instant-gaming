@@ -1,0 +1,15 @@
+{
+  "enable": "Vis Instant Gaming-priser",
+  "enableHint": "Legger til prisen ved siden av Steam-prisen i ønskelisten din",
+  "ttl": "Oppdateringsintervall for priser",
+  "maintenance": "Vedlikehold",
+  "scan": "Skann hele ønskelisten",
+  "scanDone": "Spill med Instant Gaming-pris: {matched} / {total}",
+  "clearCache": "Tøm priscachen",
+  "cacheCleared": "Priscachen er tømt",
+  "resetLogs": "Tilbakestill programtilleggets logger",
+  "logsReset": "Programtilleggets logger er tilbakestilt",
+  "dumpLayout": "Logg ønskelistens oppsett",
+  "layoutDumped": "Oppsettet er skrevet til programtilleggets logg",
+  "failed": "Handlingen mislyktes, sjekk programtilleggets logg"
+}

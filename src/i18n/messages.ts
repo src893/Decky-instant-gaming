@@ -1,12 +1,10 @@
-export interface Messages {
+export interface Catalog {
   enable: string;
   enableHint: string;
   ttl: string;
-  ttlOption: (hours: number) => string;
-  language: string;
   maintenance: string;
   scan: string;
-  scanDone: (total: number, matched: number) => string;
+  scanDone: string;
   clearCache: string;
   cacheCleared: string;
   resetLogs: string;
@@ -14,4 +12,9 @@ export interface Messages {
   dumpLayout: string;
   layoutDumped: string;
   failed: string;
+}
+
+export interface Messages extends Omit<Catalog, "scanDone"> {
+  ttlOption: (hours: number) => string;
+  scanDone: (total: number, matched: number) => string;
 }

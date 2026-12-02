@@ -1,0 +1,15 @@
+{
+  "enable": "Vis Instant Gaming-priser",
+  "enableHint": "Tilføjer prisen ved siden af Steam-prisen på din ønskeliste",
+  "ttl": "Opdateringsinterval for priser",
+  "maintenance": "Vedligeholdelse",
+  "scan": "Scan hele ønskelisten",
+  "scanDone": "Spil med en Instant Gaming-pris: {matched} / {total}",
+  "clearCache": "Ryd priscachen",
+  "cacheCleared": "Priscachen er ryddet",
+  "resetLogs": "Nulstil pluginets logfiler",
+  "logsReset": "Pluginets logfiler er nulstillet",
+  "dumpLayout": "Log ønskelistens layout",
+  "layoutDumped": "Layoutet er skrevet til pluginets log",
+  "failed": "Handlingen mislykkedes, tjek pluginets log"
+}

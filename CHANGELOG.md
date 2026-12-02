@@ -5,15 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Changed
-- Static typing is enforced with `mypy --strict` (CI and pre-commit).
-- Collaborators now depend on small `Protocol` ports (`ByteSource`, `TextSource`, `UrlSource`, `ProductCatalog`, `ScriptRunner`, `CefPort`, `ScriptSource`) instead of concrete classes.
-- `Settings` validation no longer relies on dynamic enum construction.
+## [1.1.1] - 2026-12-02
 
 ### Added
+- Interface translated into the 29 languages supported by SteamOS (Quick Access Menu, out-of-stock label and refresh dialog). Tests check that no language misses a key.
 - Coverage gate (95 %) with branch coverage, enforced by `pytest`.
 - Tests for the HTTP and CEF adapters, the facade, the polling loop, the catalog lookup, logging and the logo loader.
 - Dependabot configuration (pip, npm, GitHub Actions) and an `.editorconfig`.
+
+### Changed
+- The language now follows the SteamOS setting, so the language selector is gone from the Quick Access Menu. A `language` entry left in an existing `settings.json` is ignored.
+- Refresh delays are formatted with `Intl` ("1 day", "3 jours", "7 日間"…).
+- Static typing is enforced with `mypy --strict` (CI and pre-commit).
+- Collaborators now depend on small `Protocol` ports (`ByteSource`, `TextSource`, `UrlSource`, `ProductCatalog`, `ScriptRunner`, `CefPort`, `ScriptSource`) instead of concrete classes.
+- `Settings` validation no longer relies on dynamic enum construction.
 
 ## [1.1.0] - 2026-12-01
 

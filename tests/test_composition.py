@@ -66,4 +66,4 @@ def test_plugin_starts_and_stops_for_real() -> None:
         await plugin._unload()
         return settings
 
-    assert asyncio.run(lifecycle())["language"] == "en"
+    assert asyncio.run(lifecycle())["enabled"] is True

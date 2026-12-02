@@ -1,0 +1,15 @@
+{
+  "enable": "Zobrazovat ceny z Instant Gaming",
+  "enableHint": "Přidá cenu vedle ceny na Steamu ve vašem seznamu přání",
+  "ttl": "Interval aktualizace cen",
+  "maintenance": "Údržba",
+  "scan": "Prohledat celý seznam přání",
+  "scanDone": "Hry s cenou na Instant Gaming: {matched} / {total}",
+  "clearCache": "Vymazat mezipaměť cen",
+  "cacheCleared": "Mezipaměť cen byla vymazána",
+  "resetLogs": "Obnovit protokoly doplňku",
+  "logsReset": "Protokoly doplňku byly obnoveny",
+  "dumpLayout": "Zapsat rozvržení seznamu přání do protokolu",
+  "layoutDumped": "Rozvržení bylo zapsáno do protokolu doplňku",
+  "failed": "Akce se nezdařila, zkontrolujte protokol doplňku"
+}
