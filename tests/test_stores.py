@@ -1,10 +1,11 @@
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 import pytest
 
 from decky_ig.domain.models import CacheEntry, CatalogEntry, PriceQuote
-from decky_ig.domain.settings import Settings
+from decky_ig.domain.settings import Language, Settings, TtlHours
 from decky_ig.infrastructure.json_settings import JsonSettingsStore
 from decky_ig.infrastructure.sqlite.catalog_store import SqliteCatalogStore
 from decky_ig.infrastructure.sqlite.database import Database
@@ -49,13 +50,13 @@ def test_catalog_from_an_older_format_is_stale(tmp_path: Path) -> None:
 def test_settings_persist(tmp_path: Path) -> None:
     store = JsonSettingsStore(tmp_path / "s.json")
     assert store.load() == Settings()
-    store.save(Settings(enabled=False, ttl_hours=24, language="fr"))
+    store.save(Settings(enabled=False, ttl_hours=TtlHours.DAY, language=Language.FR))
     assert store.load().language == "fr"
 
 
 def test_settings_reject_unknown_values() -> None:
     with pytest.raises(ValueError, match="ttl_hours"):
-        Settings(ttl_hours=5)
+        Settings(ttl_hours=cast(TtlHours, 5))
 
 
 def test_quotes_stored_by_another_format_are_dropped(tmp_path: Path) -> None:

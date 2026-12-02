@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -14,29 +15,40 @@ from decky_ig.infrastructure.instant_gaming.extraction.stock import (
 )
 from decky_ig.infrastructure.instant_gaming.slugs import Launcher, RegionRank
 
+
+def _raw(values: dict[str, Any]) -> Settings:
+    return Settings(**values)
+
+
 IN_STOCK = "<span> En stock </span>"
 ALERT = "Recevoir un e-mail lors de la remise en stock"
 
 
 def test_settings_coerce_raw_values_to_enums() -> None:
-    settings = Settings(ttl_hours=24, language="fr")
+    settings = _raw({"ttl_hours": 24, "language": "fr"})
     assert settings.ttl_hours is TtlHours.DAY
     assert settings.language is Language.FR
 
 
 def test_settings_reject_a_non_boolean_switch() -> None:
     with pytest.raises(ValueError, match="enabled"):
-        Settings(enabled="yes")
+        _raw({"enabled": "yes"})
 
 
 def test_settings_reject_an_unknown_language() -> None:
     with pytest.raises(ValueError, match="language"):
-        Settings(language="de")
+        _raw({"language": "de"})
 
 
 def test_launchers_are_ranked_steam_first() -> None:
-    assert Launcher.of("steam") < Launcher.of("ubisoft") < Launcher.of("epic")
-    assert Launcher.of("epic") < Launcher.of("gog")
+    ranked = [Launcher.of(token) for token in ("steam", "ubisoft", "epic", "gog")]
+    assert ranked == [Launcher.STEAM, Launcher.UBISOFT, Launcher.EPIC, Launcher.GOG]
+    ranks = [int(launcher) for launcher in ranked if launcher is not None]
+    assert ranks == sorted(ranks)
+    assert len(set(ranks)) == len(ranked)
+
+
+def test_launcher_aliases_and_unknown_names() -> None:
     assert Launcher.of("uplay") == Launcher.of("rockstar") == Launcher.UBISOFT
     assert Launcher.of("nintendo") is None
 

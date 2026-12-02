@@ -20,11 +20,18 @@ Choice = TypeVar("Choice", Language, TtlHours)
 
 
 def _coerce(name: str, kind: type[Choice], value: object) -> Choice:
-    try:
-        return kind(value)
-    except ValueError:
+    for member in kind:
+        if member == value:
+            return member
+    message = f"unsupported {name}: {value!r}"
+    raise ValueError(message)
+
+
+def _require_bool(name: str, value: object) -> bool:
+    if not isinstance(value, bool):
         message = f"unsupported {name}: {value!r}"
-        raise ValueError(message) from None
+        raise ValueError(message)  # noqa: TRY004
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,9 +41,7 @@ class Settings:
     language: Language = Language.EN
 
     def __post_init__(self) -> None:
-        if not isinstance(self.enabled, bool):
-            message = f"unsupported enabled: {self.enabled!r}"
-            raise ValueError(message)  # noqa: TRY004
+        _require_bool("enabled", self.enabled)
         object.__setattr__(
             self, "ttl_hours", _coerce("ttl_hours", TtlHours, self.ttl_hours)
         )

@@ -2,7 +2,9 @@ import asyncio
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
+from decky_ig.composition import FacadeBuilder
 from decky_ig.entrypoint import PluginApi
 
 
@@ -57,15 +59,19 @@ def _plugin(tmp_path: Path) -> PluginApi:
             DECKY_PLUGIN_LOG_DIR=str(tmp_path),
             DECKY_PLUGIN_VERSION="9.9.9",
         )
-        builder = FakeBuilder
+        builder = cast(type[FacadeBuilder], FakeBuilder)
 
     return Plugin()
+
+
+def _fake(plugin: PluginApi) -> FakeFacade:
+    return cast(FakeFacade, plugin.facade)
 
 
 def test_main_builds_the_facade_and_starts_the_watcher(tmp_path: Path) -> None:
     plugin = _plugin(tmp_path)
     asyncio.run(plugin._main())
-    assert plugin.facade.watcher.started
+    assert _fake(plugin).watcher.started
 
 
 def test_callables_delegate_to_the_facade(tmp_path: Path) -> None:
@@ -81,4 +87,4 @@ def test_unload_shuts_the_facade_down(tmp_path: Path) -> None:
     plugin = _plugin(tmp_path)
     asyncio.run(plugin._main())
     asyncio.run(plugin._unload())
-    assert "shutdown" in plugin.facade.calls
+    assert "shutdown" in _fake(plugin).calls

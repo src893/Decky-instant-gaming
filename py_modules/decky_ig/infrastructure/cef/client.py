@@ -36,7 +36,7 @@ async def _await_reply(
     socket: aiohttp.ClientWebSocketResponse,
 ) -> dict[str, Any]:
     while True:
-        message = await socket.receive_json(timeout=REPLY_TIMEOUT)
+        message: dict[str, Any] = await socket.receive_json(timeout=REPLY_TIMEOUT)
         if message.get("id") == REQUEST_ID:
             return message
 

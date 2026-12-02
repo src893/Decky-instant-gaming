@@ -1,13 +1,15 @@
 import json
 import tomllib
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED = ("name", "author", "flags", "api_version", "publish")
 
 
-def _load(name: str) -> dict:
-    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+def _load(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((ROOT / name).read_text(encoding="utf-8"))
+    return data
 
 
 def test_plugin_manifest_is_valid_json_with_required_fields() -> None:

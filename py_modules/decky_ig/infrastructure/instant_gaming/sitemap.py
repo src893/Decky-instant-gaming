@@ -1,7 +1,7 @@
 import re
 import zlib
 
-from decky_ig.infrastructure.instant_gaming.fetcher import HttpFetcher
+from decky_ig.infrastructure.instant_gaming.contracts import ByteSource
 
 SITEMAP_URL = "https://www.instant-gaming.com/sitemap_ig.xml"
 PRODUCT_SITEMAP = re.compile(r"/sitemap_ig_products_fr(?:_\d+)?\.xml(?:\.gz)?$")
@@ -15,7 +15,7 @@ def _decode(url: str, data: bytes) -> str:
 
 
 class SitemapReader:
-    def __init__(self, fetcher: HttpFetcher) -> None:
+    def __init__(self, fetcher: ByteSource) -> None:
         self._fetcher = fetcher
 
     async def page_urls(self) -> list[str]:

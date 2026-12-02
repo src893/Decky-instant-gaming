@@ -28,6 +28,7 @@ ignore = [
 [tool.pytest.ini_options]
 pythonpath = ["py_modules", "."]
 testpaths = ["tests"]
+addopts = "--cov --cov-report=term:skip-covered"
 
 [tool.ruff.lint.mccabe]
 max-complexity = 6
@@ -37,3 +38,29 @@ max-args = 5
 max-branches = 6
 max-returns = 4
 max-statements = 12
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "py_modules:."
+explicit_package_bases = true
+warn_unreachable = true
+warn_unused_ignores = true
+files = ["py_modules", "main.py", "tools", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["decky", "certifi"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["py_modules/decky_ig"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "\\.\\.\\.$",
+]

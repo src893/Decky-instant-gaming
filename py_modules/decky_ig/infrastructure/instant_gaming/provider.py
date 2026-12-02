@@ -2,19 +2,21 @@ import logging
 
 from decky_ig.domain.models import GameRef, PriceQuote
 from decky_ig.domain.title import bridge_key, candidate_keys
-from decky_ig.infrastructure.instant_gaming.catalog import SitemapCatalog
+from decky_ig.infrastructure.instant_gaming.contracts import (
+    ProductCatalog,
+    TextSource,
+)
 from decky_ig.infrastructure.instant_gaming.extraction.quote_builder import (
     QuoteBuilder,
     default_quote_builder,
 )
-from decky_ig.infrastructure.instant_gaming.fetcher import HttpFetcher
 
 LOG = logging.getLogger(__name__)
 NEAR_LOG_LIMIT = 4
 
 
 class CatalogLookup:
-    def __init__(self, catalog: SitemapCatalog) -> None:
+    def __init__(self, catalog: ProductCatalog) -> None:
         self._catalog = catalog
 
     async def url_for(self, game: GameRef) -> str | None:
@@ -37,8 +39,8 @@ class CatalogLookup:
 class InstantGamingProvider:
     def __init__(
         self,
-        catalog: SitemapCatalog,
-        fetcher: HttpFetcher,
+        catalog: ProductCatalog,
+        fetcher: TextSource,
         builder: QuoteBuilder | None = None,
     ) -> None:
         self._lookup = CatalogLookup(catalog)

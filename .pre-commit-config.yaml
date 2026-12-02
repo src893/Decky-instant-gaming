@@ -32,6 +32,12 @@ repos:
         entry: ruff format
         language: system
         types: [python]
+      - id: mypy
+        name: mypy --strict
+        entry: mypy
+        language: system
+        pass_filenames: false
+        types: [python]
       - id: check-sizes
         name: size limits (function 15 / method 35 / class 50)
         entry: python tools/check_sizes.py py_modules main.py tools tests
@@ -40,7 +46,7 @@ repos:
         types: [python]
       - id: plugin-manifest
         name: plugin.json is valid
-        entry: python -m pytest -q tests/test_plugin_manifest.py
+        entry: python -m pytest -q --no-cov tests/test_plugin_manifest.py
         language: system
         pass_filenames: false
         files: ^(plugin\.json|package\.json|LICENSE)$
@@ -52,7 +58,7 @@ repos:
         files: ^(src/|tsconfig\.json$)
         types_or: [ts, tsx, json]
       - id: pytest
-        name: pytest
+        name: pytest (coverage gate)
         entry: python -m pytest -q
         language: system
         pass_filenames: false

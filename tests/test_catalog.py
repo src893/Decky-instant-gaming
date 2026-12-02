@@ -34,7 +34,8 @@ def _catalog(
 
 
 def test_first_lookup_downloads_and_notifies(tmp_path: Path) -> None:
-    reader, notified = FakeReader(), []
+    reader = FakeReader()
+    notified: list[int] = []
     catalog = _catalog(Database(tmp_path / "db.sqlite3"), reader, notified)
     assert asyncio.run(catalog.find("somegame")) == URL
     assert notified == [1]

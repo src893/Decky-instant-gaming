@@ -1,4 +1,6 @@
 import asyncio
+from collections.abc import Sequence
+from typing import Any
 
 import pytest
 
@@ -16,7 +18,7 @@ class FakeScripts:
 
 
 class ScriptedClient:
-    def __init__(self, steps: list[dict]) -> None:
+    def __init__(self, steps: Sequence[object]) -> None:
         self.steps = iter(steps)
         self.ran: list[str] = []
 
@@ -27,7 +29,7 @@ class ScriptedClient:
         return True
 
 
-def _step(ids: list[int], *, at_end: bool, height: int) -> dict:
+def _step(ids: list[int], *, at_end: bool, height: int) -> dict[str, Any]:
     rows = [{"appId": i, "title": f"G{i}"} for i in ids]
     return {"rows": rows, "atEnd": at_end, "height": height}
 
@@ -38,7 +40,7 @@ def _fast(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(scroll_scanner, "IDLE_STEPS", 3)
 
 
-def _scan(steps: list[dict]) -> tuple[list[int], list[str]]:
+def _scan(steps: Sequence[object]) -> tuple[list[int], list[str]]:
     client = ScriptedClient(steps)
     games = asyncio.run(ScrollScanner(client, FakeScripts()).scan(TAB))
     return sorted(g.app_id for g in games), client.ran

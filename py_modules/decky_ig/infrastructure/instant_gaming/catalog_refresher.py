@@ -6,7 +6,7 @@ from datetime import datetime
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.models import CatalogEntry
 from decky_ig.domain.ports import CatalogStore, ProductParser
-from decky_ig.infrastructure.instant_gaming.sitemap import SitemapReader
+from decky_ig.infrastructure.instant_gaming.contracts import UrlSource
 from decky_ig.infrastructure.instant_gaming.slugs import SlugParser
 
 LOG = logging.getLogger(__name__)
@@ -15,7 +15,7 @@ LOG = logging.getLogger(__name__)
 class CatalogRefresher:
     def __init__(
         self,
-        reader: SitemapReader,
+        reader: UrlSource,
         store: CatalogStore,
         on_refresh: Callable[[], None],
         parser: ProductParser | None = None,

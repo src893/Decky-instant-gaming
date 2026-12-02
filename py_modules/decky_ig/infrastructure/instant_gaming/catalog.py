@@ -7,7 +7,7 @@ from decky_ig.domain.cooldown import Cooldown
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.ports import CatalogStore
 from decky_ig.infrastructure.instant_gaming.catalog_refresher import CatalogRefresher
-from decky_ig.infrastructure.instant_gaming.sitemap import SitemapReader
+from decky_ig.infrastructure.instant_gaming.contracts import UrlSource
 
 RETRY_DELAY = timedelta(minutes=15)
 
@@ -15,7 +15,7 @@ RETRY_DELAY = timedelta(minutes=15)
 class SitemapCatalog:
     def __init__(
         self,
-        reader: SitemapReader,
+        reader: UrlSource,
         store: CatalogStore,
         max_age: timedelta,
         clock: Callable[[], datetime] = utc_now,

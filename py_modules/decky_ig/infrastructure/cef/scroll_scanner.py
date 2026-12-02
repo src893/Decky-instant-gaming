@@ -1,10 +1,12 @@
 import asyncio
 import logging
+from typing import Any
 
 from decky_ig.domain.models import GameRef
-from decky_ig.infrastructure.cef.client import CefClient, CefTab
+from decky_ig.infrastructure.cef.client import CefTab
+from decky_ig.infrastructure.cef.contracts import ScriptRunner, ScriptSource
 from decky_ig.infrastructure.cef.rows import to_games
-from decky_ig.infrastructure.cef.scripts import Script, ScriptLibrary
+from decky_ig.infrastructure.cef.scripts import Script
 
 LOG = logging.getLogger(__name__)
 SCAN_PAUSE = 0.4
@@ -18,7 +20,7 @@ class _Progress:
         self.idle = 0
         self.height = 0
 
-    def feed(self, report: dict) -> bool:
+    def feed(self, report: dict[str, Any]) -> bool:
         before, height = len(self.games), self.height
         self.games.update({g.app_id: g for g in to_games(report["rows"])})
         self.height = report.get("height", 0)
@@ -28,7 +30,7 @@ class _Progress:
 
 
 class ScrollScanner:
-    def __init__(self, client: CefClient, scripts: ScriptLibrary) -> None:
+    def __init__(self, client: ScriptRunner, scripts: ScriptSource) -> None:
         self._client = client
         self._scripts = scripts
 

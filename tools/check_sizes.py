@@ -1,30 +1,38 @@
 import ast
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 LIMITS = {"function": 15, "method": 35, "class": 50}
 
 
-def _kind(node: ast.AST, parent: ast.AST) -> str | None:
+Definition = ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+
+
+def _kind(node: Definition, parent: ast.AST) -> str:
     if isinstance(node, ast.ClassDef):
         return "class"
-    if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-        return "method" if isinstance(parent, ast.ClassDef) else "function"
-    return None
+    return "method" if isinstance(parent, ast.ClassDef) else "function"
+
+
+def _definitions(tree: ast.AST) -> Iterator[tuple[Definition, ast.AST]]:
+    for parent in ast.walk(tree):
+        for node in ast.iter_child_nodes(parent):
+            if isinstance(node, Definition):
+                yield node, parent
 
 
 def _violations(path: Path) -> list[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     found: list[str] = []
-    for parent in ast.walk(tree):
-        for node in ast.iter_child_nodes(parent):
-            kind = _kind(node, parent)
-            span = getattr(node, "end_lineno", 0) - getattr(node, "lineno", 0) + 1
-            if kind and span > LIMITS[kind]:
-                found.append(
-                    f"{path}:{node.lineno} {kind} {node.name} "
-                    f"spans {span} lines (max {LIMITS[kind]})"
-                )
+    for node, parent in _definitions(tree):
+        kind = _kind(node, parent)
+        span = (node.end_lineno or node.lineno) - node.lineno + 1
+        if span > LIMITS[kind]:
+            found.append(
+                f"{path}:{node.lineno} {kind} {node.name} "
+                f"spans {span} lines (max {LIMITS[kind]})"
+            )
     return found
 
 

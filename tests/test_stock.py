@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from decky_ig.domain.models import GameRef
+from decky_ig.domain.models import GameRef, PriceQuote
 from decky_ig.domain.title import bridge_key, candidate_keys
 from decky_ig.infrastructure.instant_gaming.extraction.evidence import PageEvidence
 from decky_ig.infrastructure.instant_gaming.extraction.stock import (
@@ -32,7 +32,7 @@ class FakePage:
         return self.html
 
 
-def _find(html: str) -> object:
+def _find(html: str) -> PriceQuote | None:
     provider = InstantGamingProvider(FakeCatalog(), FakePage(html))
     return asyncio.run(provider.find(GameRef(1, "Some Game")))
 

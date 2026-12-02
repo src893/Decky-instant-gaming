@@ -2,9 +2,10 @@ import json
 
 from decky_ig.domain.models import GameRef, PriceQuote
 from decky_ig.domain.pricing import format_price
-from decky_ig.infrastructure.cef.client import CefClient, CefTab
+from decky_ig.infrastructure.cef.client import CefTab
+from decky_ig.infrastructure.cef.contracts import CefPort, ScriptSource
 from decky_ig.infrastructure.cef.rows import to_games
-from decky_ig.infrastructure.cef.scripts import Script, ScriptLibrary
+from decky_ig.infrastructure.cef.scripts import Script
 from decky_ig.infrastructure.cef.scroll_scanner import ScrollScanner
 
 WISHLIST_MARKER = "store.steampowered.com/wishlist"
@@ -15,7 +16,7 @@ def _to_entry(quote: PriceQuote) -> dict[str, object]:
 
 
 class WishlistPage:
-    def __init__(self, client: CefClient, scripts: ScriptLibrary, logo: str) -> None:
+    def __init__(self, client: CefPort, scripts: ScriptSource, logo: str) -> None:
         self._client = client
         self._scripts = scripts
         self._logo = logo

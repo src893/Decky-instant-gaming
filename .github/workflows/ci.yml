@@ -15,6 +15,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
+      - run: mypy
       - run: python tools/check_sizes.py py_modules main.py tools tests
       - run: pytest
 

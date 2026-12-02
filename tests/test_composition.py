@@ -12,6 +12,8 @@ from decky_ig.infrastructure.paths import AppPaths
 
 def _load_main() -> ModuleType:
     spec = importlib.util.spec_from_file_location("plugin_main", "main.py")
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -27,9 +29,11 @@ def test_builder_wires_a_complete_facade(tmp_path: Path) -> None:
 @pytest.fixture
 def decky(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     module = ModuleType("decky")
-    module.DECKY_PLUGIN_RUNTIME_DIR = str(tmp_path)
-    module.DECKY_PLUGIN_LOG_DIR = str(tmp_path)
-    module.DECKY_PLUGIN_VERSION = "0.0.0"
+    module.__dict__.update(
+        DECKY_PLUGIN_RUNTIME_DIR=str(tmp_path),
+        DECKY_PLUGIN_LOG_DIR=str(tmp_path),
+        DECKY_PLUGIN_VERSION="0.0.0",
+    )
     monkeypatch.setitem(sys.modules, "decky", module)
     return module
 
@@ -58,7 +62,7 @@ def test_plugin_starts_and_stops_for_real() -> None:
     async def lifecycle() -> dict[str, object]:
         plugin = module.Plugin()
         await plugin._main()
-        settings = await plugin.get_settings()
+        settings: dict[str, object] = await plugin.get_settings()
         await plugin._unload()
         return settings
 
