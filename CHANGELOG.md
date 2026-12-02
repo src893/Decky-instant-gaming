@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-02
+
 ### Added
 - Interface translated into the 29 languages supported by SteamOS (Quick Access Menu, out-of-stock label and refresh dialog). Tests check that no language misses a key.
 - Coverage gate (95 %) with branch coverage, enforced by `pytest`.
