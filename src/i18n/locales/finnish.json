@@ -1,0 +1,15 @@
+{
+  "enable": "Näytä Instant Gamingin hinnat",
+  "enableHint": "Lisää hinnan Steam-hinnan viereen toivelistallasi",
+  "ttl": "Hintojen päivitysväli",
+  "maintenance": "Ylläpito",
+  "scan": "Skannaa koko toivelista",
+  "scanDone": "Pelit, joilla on Instant Gaming -hinta: {matched} / {total}",
+  "clearCache": "Tyhjennä hintavälimuisti",
+  "cacheCleared": "Hintavälimuisti tyhjennetty",
+  "resetLogs": "Nollaa lisäosan lokit",
+  "logsReset": "Lisäosan lokit nollattu",
+  "dumpLayout": "Kirjaa toivelistan asettelu",
+  "layoutDumped": "Asettelu kirjoitettu lisäosan lokiin",
+  "failed": "Toiminto epäonnistui, tarkista lisäosan loki"
+}

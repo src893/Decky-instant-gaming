@@ -1,0 +1,15 @@
+{
+  "enable": "顯示 Instant Gaming 價格",
+  "enableHint": "在願望清單中的 Steam 價格旁邊顯示價格",
+  "ttl": "價格更新間隔",
+  "maintenance": "維護",
+  "scan": "掃描整個願望清單",
+  "scanDone": "有 Instant Gaming 價格的遊戲：{matched} / {total}",
+  "clearCache": "清除價格快取",
+  "cacheCleared": "價格快取已清除",
+  "resetLogs": "重設外掛程式記錄",
+  "logsReset": "外掛程式記錄已重設",
+  "dumpLayout": "記錄願望清單版面",
+  "layoutDumped": "版面已寫入外掛程式記錄",
+  "failed": "操作失敗，請查看外掛程式記錄"
+}

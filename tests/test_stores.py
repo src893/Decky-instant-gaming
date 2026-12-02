@@ -5,7 +5,7 @@ from typing import cast
 import pytest
 
 from decky_ig.domain.models import CacheEntry, CatalogEntry, PriceQuote
-from decky_ig.domain.settings import Language, Settings, TtlHours
+from decky_ig.domain.settings import Settings, TtlHours
 from decky_ig.infrastructure.json_settings import JsonSettingsStore
 from decky_ig.infrastructure.sqlite.catalog_store import SqliteCatalogStore
 from decky_ig.infrastructure.sqlite.database import Database
@@ -50,8 +50,16 @@ def test_catalog_from_an_older_format_is_stale(tmp_path: Path) -> None:
 def test_settings_persist(tmp_path: Path) -> None:
     store = JsonSettingsStore(tmp_path / "s.json")
     assert store.load() == Settings()
-    store.save(Settings(enabled=False, ttl_hours=TtlHours.DAY, language=Language.FR))
-    assert store.load().language == "fr"
+    store.save(Settings(enabled=False, ttl_hours=TtlHours.DAY))
+    assert store.load() == Settings(enabled=False, ttl_hours=TtlHours.DAY)
+
+
+def test_settings_from_an_older_version_keep_their_values(tmp_path: Path) -> None:
+    path = tmp_path / "s.json"
+    path.write_text('{"enabled": false, "ttl_hours": 24, "language": "fr"}')
+    assert JsonSettingsStore(path).load() == Settings(
+        enabled=False, ttl_hours=TtlHours.DAY
+    )
 
 
 def test_settings_reject_unknown_values() -> None:

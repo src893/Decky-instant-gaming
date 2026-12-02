@@ -76,8 +76,8 @@ def _facade(journal: Journal) -> PluginFacade:
 
 
 def test_facade_updates_settings_and_returns_them() -> None:
-    result = _facade(Journal()).update_settings({"language": "fr"})
-    assert result["language"] == "fr"
+    result = _facade(Journal()).update_settings({"enabled": False})
+    assert result["enabled"] is False
 
 
 def test_facade_clear_cache_empties_quotes_then_resets_the_watcher() -> None:

@@ -1,0 +1,15 @@
+{
+  "enable": "Mostrar precios de Instant Gaming",
+  "enableHint": "Agrega el precio junto al precio de Steam en tu lista de deseos",
+  "ttl": "Frecuencia de actualización de precios",
+  "maintenance": "Mantenimiento",
+  "scan": "Escanear toda la lista de deseos",
+  "scanDone": "Juegos con precio de Instant Gaming: {matched} / {total}",
+  "clearCache": "Borrar el caché de precios",
+  "cacheCleared": "Caché de precios borrado",
+  "resetLogs": "Restablecer los registros del plugin",
+  "logsReset": "Registros del plugin restablecidos",
+  "dumpLayout": "Registrar el diseño de la lista de deseos",
+  "layoutDumped": "Diseño escrito en el registro del plugin",
+  "failed": "La acción falló, revisa el registro del plugin"
+}

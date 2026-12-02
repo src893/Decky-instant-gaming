@@ -10,7 +10,7 @@ const LOGO = 'data:image/png;base64,AAAA';
 const read = (name) => readFileSync(`${JS_DIR}/${name}.js`, 'utf8');
 
 function script(action, payload = null) {
-  const body = `${read('common')}\n${read(action)}`;
+  const body = `${read('locales')}\n${read('common')}\n${read(action)}`;
   return `((payload) => {\n${body}\n})(${JSON.stringify(payload)})`;
 }
 

@@ -1,0 +1,15 @@
+{
+  "enable": "Visa Instant Gaming-priser",
+  "enableHint": "Lägger till priset bredvid Steam-priset i din önskelista",
+  "ttl": "Uppdateringsintervall för priser",
+  "maintenance": "Underhåll",
+  "scan": "Skanna hela önskelistan",
+  "scanDone": "Spel med Instant Gaming-pris: {matched} / {total}",
+  "clearCache": "Rensa priscachen",
+  "cacheCleared": "Priscachen har rensats",
+  "resetLogs": "Återställ tilläggets loggar",
+  "logsReset": "Tilläggets loggar har återställts",
+  "dumpLayout": "Logga önskelistans layout",
+  "layoutDumped": "Layouten har skrivits till tilläggets logg",
+  "failed": "Åtgärden misslyckades, kontrollera tilläggets logg"
+}

@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-from decky_ig.domain.settings import Language, Settings, TtlHours
+from decky_ig.domain.settings import Settings, TtlHours
 from decky_ig.infrastructure.cef.scripts import Script, ScriptLibrary
 from decky_ig.infrastructure.instant_gaming.extraction.evidence import PageEvidence
 from decky_ig.infrastructure.instant_gaming.extraction.quote_builder import (
@@ -24,10 +24,8 @@ IN_STOCK = "<span> En stock </span>"
 ALERT = "Recevoir un e-mail lors de la remise en stock"
 
 
-def test_settings_coerce_raw_values_to_enums() -> None:
-    settings = _raw({"ttl_hours": 24, "language": "fr"})
-    assert settings.ttl_hours is TtlHours.DAY
-    assert settings.language is Language.FR
+def test_settings_coerce_raw_values_to_the_delay_enum() -> None:
+    assert _raw({"ttl_hours": 24}).ttl_hours is TtlHours.DAY
 
 
 def test_settings_reject_a_non_boolean_switch() -> None:
@@ -35,9 +33,9 @@ def test_settings_reject_a_non_boolean_switch() -> None:
         _raw({"enabled": "yes"})
 
 
-def test_settings_reject_an_unknown_language() -> None:
-    with pytest.raises(ValueError, match="language"):
-        _raw({"language": "de"})
+def test_settings_reject_an_unsupported_delay() -> None:
+    with pytest.raises(ValueError, match="ttl_hours"):
+        _raw({"ttl_hours": 5})
 
 
 def test_launchers_are_ranked_steam_first() -> None:
@@ -85,10 +83,11 @@ def test_quote_builder_without_price_or_label_gives_nothing() -> None:
     assert default_quote_builder().build("u", "<html></html>") is None
 
 
-def test_script_library_wraps_common_and_body(tmp_path: Path) -> None:
+def test_script_library_wraps_shared_code_and_body(tmp_path: Path) -> None:
+    (tmp_path / "locales.js").write_text("const L = 0;")
     (tmp_path / "common.js").write_text("const A = 1;")
     (tmp_path / "dump.js").write_text("return A;")
     built = ScriptLibrary(tmp_path).build(Script.DUMP, {"x": 1})
-    assert "const A = 1;" in built
-    assert "return A;" in built
+    assert built.index("const L = 0;") < built.index("const A = 1;")
+    assert built.index("const A = 1;") < built.index("return A;")
     assert built.endswith('({"x": 1})')

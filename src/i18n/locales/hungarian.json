@@ -1,0 +1,15 @@
+{
+  "enable": "Instant Gaming árak megjelenítése",
+  "enableHint": "Hozzáadja az árat a Steam-ár mellé a kívánságlistádon",
+  "ttl": "Árfrissítési időköz",
+  "maintenance": "Karbantartás",
+  "scan": "A teljes kívánságlista átvizsgálása",
+  "scanDone": "Instant Gaming-árral rendelkező játékok: {matched} / {total}",
+  "clearCache": "Árak gyorsítótárának törlése",
+  "cacheCleared": "Az árak gyorsítótára törölve",
+  "resetLogs": "A bővítmény naplóinak visszaállítása",
+  "logsReset": "A bővítmény naplói visszaállítva",
+  "dumpLayout": "A kívánságlista elrendezésének naplózása",
+  "layoutDumped": "Az elrendezés a bővítmény naplójába írva",
+  "failed": "A művelet sikertelen, ellenőrizd a bővítmény naplóját"
+}

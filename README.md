@@ -30,7 +30,7 @@
 - Scan your whole wishlist in one go from the Quick Access Menu, even with hundreds of games.
 - Prices are cached in a small local database, with a configurable refresh delay (1 hour to 7 days).
 - Polite by design: public sitemap only, `robots.txt` respected, one request per second.
-- English and French interface.
+- Available in the 29 languages supported by SteamOS: the plugin follows the language configured in SteamOS, nothing to set.
 
 ## Installation
 
@@ -65,7 +65,6 @@ sudo systemctl restart plugin_loader
 | Show Instant Gaming prices | Enable or disable the plugin |
 | Price refresh delay | 1 hour, 6 hours, 1 day, 3 days or 7 days |
 | Scan the whole wishlist | Resolve every game, then show all badges at once |
-| Language | English or French (interface only) |
 | Clear price cache | Empty the local price database |
 | Reset plugin logs | Empty `decky-instant-gaming.log` |
 | Log wishlist layout | Write the structure of a wishlist row to the log (for bug reports) |
@@ -76,6 +75,7 @@ sudo systemctl restart plugin_loader
 - Only games sold on Steam-compatible launchers by Instant Gaming get a badge (Battle.net and Xbox titles do not).
 - The Steam wishlist markup can change with a client update.
 - Prices are shown in euros only.
+- Translations were not reviewed by native speakers. Corrections are welcome: `src/i18n/locales/` for the Quick Access Menu, `py_modules/decky_ig/assets/js/locales.js` for the badge and the refresh dialog.
 
 ## Development
 
