@@ -69,6 +69,10 @@ def test_settings_reject_unknown_values() -> None:
 
 def test_quotes_stored_by_another_format_are_dropped(tmp_path: Path) -> None:
     database = Database(tmp_path / "db.sqlite3")
-    SqliteQuoteStore(database, 1).put(1, CacheEntry(PriceQuote("u", 1499), NOW))
-    assert SqliteQuoteStore(database, 1).get(1) is not None
-    assert SqliteQuoteStore(database, 2).get(1) is None
+    first = SqliteQuoteStore(database, 1)
+    first.prepare()
+    first.put(1, CacheEntry(PriceQuote("u", 1499), NOW))
+    assert first.get(1) is not None
+    second = SqliteQuoteStore(database, 2)
+    second.prepare()
+    assert second.get(1) is None

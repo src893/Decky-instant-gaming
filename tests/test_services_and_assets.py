@@ -35,7 +35,7 @@ def test_settings_service_applies_and_persists_changes() -> None:
     assert updated == Settings(enabled=False, ttl_hours=TtlHours.DAY)
     assert service.ttl().total_seconds() == 24 * 3600
     assert store.saved == [updated]
-    assert service.as_dict() == {"enabled": False, "ttl_hours": 24}
+    assert service.as_payload() == {"enabled": False, "ttl_hours": 24}
 
 
 def test_settings_service_keeps_its_state_when_a_change_is_invalid() -> None:

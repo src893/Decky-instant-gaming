@@ -1,7 +1,14 @@
 from datetime import UTC, datetime, timedelta
 
+from decky_ig.application.price_board import PriceBoard
+from decky_ig.application.settings_service import SettingsService
+from decky_ig.domain.clock import utc_now
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.models import GameRef, PriceQuote
+
+
+def make_board(settings: SettingsService) -> PriceBoard:
+    return PriceBoard(utc_now, settings.ttl)
 
 
 class FakeProvider:

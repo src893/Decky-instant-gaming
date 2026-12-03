@@ -104,8 +104,43 @@ def test_page_without_a_wishlist_tab_does_nothing() -> None:
 
 def test_page_reads_the_visible_games() -> None:
     rows = [{"appId": 1, "title": "A"}, {"appId": 2, "title": ""}]
-    page, _ = _page([WISHLIST], {str(Script.EXTRACT): rows})
+    report = {"rows": rows, "badged": [1]}
+    page, _ = _page([WISHLIST], {str(Script.EXTRACT): report})
     assert [g.title for g in asyncio.run(page.read_games()) or []] == ["A"]
+
+
+def _renders(port: FakePort) -> int:
+    return sum(e.startswith(str(Script.RENDER)) for e in port.expressions)
+
+
+def test_page_skips_a_redraw_that_would_change_nothing() -> None:
+    row = {"appId": 7, "title": "T"}
+    page, port = _page([WISHLIST], {str(Script.EXTRACT): {"rows": [row]}})
+    quotes = {7: PriceQuote("u", 100)}
+    asyncio.run(page.read_games())
+    asyncio.run(page.render(quotes))
+    port.answers[str(Script.EXTRACT)] = {"rows": [row], "badged": [7]}
+    asyncio.run(page.read_games())
+    asyncio.run(page.render(quotes))
+    assert _renders(port) == 1
+
+
+def test_page_redraws_when_a_price_changes_or_a_badge_disappears() -> None:
+    row = {"appId": 7, "title": "T"}
+    report = {"rows": [row], "badged": [7]}
+    page, port = _page([WISHLIST], {str(Script.EXTRACT): report})
+    asyncio.run(page.read_games())
+    asyncio.run(page.render({7: PriceQuote("u", 100)}))
+    asyncio.run(page.render({7: PriceQuote("u", 200)}))
+    port.answers[str(Script.EXTRACT)] = {"rows": [row], "badged": []}
+    asyncio.run(page.read_games())
+    asyncio.run(page.render({7: PriceQuote("u", 200)}))
+    assert _renders(port) == 3
+
+
+def test_page_ignores_a_malformed_report() -> None:
+    page, _ = _page([WISHLIST], {str(Script.EXTRACT): "oops"})
+    assert asyncio.run(page.read_games()) == []
 
 
 @pytest.mark.parametrize(

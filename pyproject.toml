@@ -11,7 +11,7 @@ src = ["py_modules"]
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    "D",
+    "D1",
     "CPY",
     "TD",
     "FIX",
@@ -29,6 +29,9 @@ ignore = [
 pythonpath = ["py_modules", "."]
 testpaths = ["tests"]
 addopts = "--cov --cov-report=term:skip-covered"
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.mccabe]
 max-complexity = 6

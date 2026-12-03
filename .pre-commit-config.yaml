@@ -1,11 +1,11 @@
 # Local gate mirroring the CI. Install once with: tools/setup_dev.sh
 # Fast checks run on every commit, slow ones before every push.
 minimum_pre_commit_version: "4.0.0"
-default_install_hook_types: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
         exclude: ^(assets/|tests/js/fixtures/)
@@ -19,6 +19,13 @@ repos:
         args: [--maxkb=1024]
       - id: mixed-line-ending
         args: [--fix=lf]
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert]
 
   - repo: local
     hooks:
@@ -50,6 +57,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^(plugin\.json|package\.json|LICENSE)$
+      - id: biome
+        name: biome lint
+        entry: npm run --silent lint
+        language: system
+        pass_filenames: false
+        files: ^(src/|tests/js/|py_modules/decky_ig/assets/js/|biome\.json$)
       - id: typecheck
         name: tsc --noEmit
         entry: npm run --silent typecheck

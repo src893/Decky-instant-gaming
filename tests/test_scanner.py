@@ -1,7 +1,7 @@
 import asyncio
 from pathlib import Path
 
-from tests.fakes import FakeGateway, FakeProvider
+from tests.fakes import FakeGateway, FakeProvider, make_board
 
 from decky_ig.application.quote_service import QuoteService
 from decky_ig.application.resolver import BatchResolver
@@ -14,8 +14,8 @@ from decky_ig.infrastructure.json_settings import JsonSettingsStore
 def _scanner(tmp_path: Path, count: int) -> tuple[WishlistScanner, FakeGateway]:
     games = [GameRef(i, f"G{i}") for i in range(1, count + 1)]
     gateway = FakeGateway(games)
-    resolver = BatchResolver(QuoteService(FakeProvider()))
     settings = SettingsService(JsonSettingsStore(tmp_path / "s.json"))
+    resolver = BatchResolver(QuoteService(FakeProvider()), make_board(settings))
     return WishlistScanner(gateway, resolver, settings), gateway
 
 

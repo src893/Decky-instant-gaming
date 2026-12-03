@@ -8,9 +8,10 @@ from tests.fakes_http import FakeHttp, FakeResponse
 
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.infrastructure.http_session import LazySession
-from decky_ig.infrastructure.instant_gaming.fetcher import ROBOTS_URL, HttpFetcher
+from decky_ig.infrastructure.instant_gaming.fetcher import HttpFetcher
 from decky_ig.infrastructure.instant_gaming.rate_limiter import RateLimiter
 from decky_ig.infrastructure.instant_gaming.robots import RobotsPolicy
+from decky_ig.infrastructure.instant_gaming.transport import ROBOTS_URL
 
 PAGE = "https://www.instant-gaming.com/fr/1-acheter-x/"
 ROBOTS = FakeResponse(body=b"User-agent: *\nDisallow: /private\n")
@@ -82,9 +83,15 @@ def test_fetcher_respects_robots_txt() -> None:
         asyncio.run(fetcher.get_bytes(blocked))
 
 
-def test_fetcher_needs_robots_txt_to_be_reachable() -> None:
-    fetcher, http = _fetcher({})
+def test_fetcher_treats_a_missing_robots_txt_as_allow_all() -> None:
+    fetcher, http = _fetcher({PAGE: FakeResponse(body=b"x")})
     http.routes[ROBOTS_URL] = FakeResponse(404)
+    assert asyncio.run(fetcher.get_bytes(PAGE)) == b"x"
+
+
+def test_fetcher_stops_when_robots_txt_cannot_be_trusted() -> None:
+    fetcher, http = _fetcher({})
+    http.routes[ROBOTS_URL] = FakeResponse(503)
     with pytest.raises(ProviderUnavailableError, match="robots"):
         asyncio.run(fetcher.get_bytes(PAGE))
 

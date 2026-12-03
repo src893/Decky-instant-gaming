@@ -9,21 +9,18 @@ from decky_ig.entrypoint import PluginApi
 
 
 @dataclass
-class FakeWatcher:
+class FakeFacade:
     started: bool = False
+    calls: list[str] = field(default_factory=list)
 
     def start(self) -> None:
         self.started = True
 
+    def get_settings(self) -> dict[str, object]:
+        return {"enabled": True}
 
-@dataclass
-class FakeFacade:
-    watcher: FakeWatcher = field(default_factory=FakeWatcher)
-    calls: list[str] = field(default_factory=list)
-    settings: SimpleNamespace = field(
-        default_factory=lambda: SimpleNamespace(as_dict=lambda: {"enabled": True})
-    )
-    log: SimpleNamespace = field(default_factory=SimpleNamespace)
+    def reset_logs(self) -> None:
+        self.calls.append("logs")
 
     def update_settings(self, changes: dict[str, object]) -> dict[str, object]:
         self.calls.append("update")
@@ -45,8 +42,9 @@ class FakeFacade:
 class FakeBuilder:
     facade = FakeFacade()
 
-    def __init__(self, paths: object) -> None:
+    def __init__(self, paths: object, version: str) -> None:
         self.paths = paths
+        self.version = version
 
     def build(self) -> FakeFacade:
         return self.facade
@@ -57,6 +55,7 @@ def _plugin(tmp_path: Path) -> PluginApi:
         environment = SimpleNamespace(
             DECKY_PLUGIN_RUNTIME_DIR=str(tmp_path),
             DECKY_PLUGIN_LOG_DIR=str(tmp_path),
+            DECKY_PLUGIN_SETTINGS_DIR=str(tmp_path),
             DECKY_PLUGIN_VERSION="9.9.9",
         )
         builder = cast(type[FacadeBuilder], FakeBuilder)
@@ -71,7 +70,7 @@ def _fake(plugin: PluginApi) -> FakeFacade:
 def test_main_builds_the_facade_and_starts_the_watcher(tmp_path: Path) -> None:
     plugin = _plugin(tmp_path)
     asyncio.run(plugin._main())
-    assert _fake(plugin).watcher.started
+    assert _fake(plugin).started
 
 
 def test_callables_delegate_to_the_facade(tmp_path: Path) -> None:

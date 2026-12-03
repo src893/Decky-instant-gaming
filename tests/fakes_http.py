@@ -1,15 +1,31 @@
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from types import TracebackType
 from typing import Any
 
 
+class FakeContent:
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+
+    async def iter_chunked(self, size: int) -> AsyncIterator[bytes]:
+        for start in range(0, len(self.body), size):
+            yield self.body[start : start + size]
+
+
 class FakeResponse:
     def __init__(
-        self, status: int = 200, body: bytes = b"", payload: object = None
+        self,
+        status: int = 200,
+        body: bytes = b"",
+        payload: object = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         self.status = status
         self.body = body
         self.payload = payload
+        self.headers = headers or {}
+        self.content = FakeContent(body)
+        self.content_length: int | None = len(body)
 
     async def read(self) -> bytes:
         return self.body
@@ -43,8 +59,10 @@ class FakeHttp:
     def __init__(self, routes: dict[str, FakeResponse | Exception]) -> None:
         self.routes = routes
         self.closed = False
+        self.requests: list[tuple[str, dict[str, object]]] = []
 
-    def get(self, url: str) -> Reply:
+    def get(self, url: str, **options: object) -> Reply:
+        self.requests.append((url, options))
         route = self.routes.get(url, FakeResponse(404))
         if isinstance(route, Exception):
             return Reply(None, route)

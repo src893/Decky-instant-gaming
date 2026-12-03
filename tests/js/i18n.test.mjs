@@ -2,19 +2,13 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import ts from 'typescript';
+import { loadTs as loadModule } from './support.mjs';
 
 const I18N_DIR = 'src/i18n';
 const JS_DIR = 'py_modules/decky_ig/assets/js';
 const CATALOG_KEYS = Object.keys(JSON.parse(readFileSync(`${I18N_DIR}/locales/english.json`, 'utf8')));
 
-async function loadTs(name) {
-  const source = readFileSync(`${I18N_DIR}/${name}.ts`, 'utf8');
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
-  });
-  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
-}
+const loadTs = (name) => loadModule(`${I18N_DIR}/${name}.ts`);
 
 const catalog = (steam) => JSON.parse(readFileSync(`${I18N_DIR}/locales/${steam}.json`, 'utf8'));
 

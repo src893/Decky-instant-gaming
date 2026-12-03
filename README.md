@@ -29,7 +29,7 @@
 - Tap the Instant Gaming logo on a game to refresh its price (with a confirmation dialog).
 - Scan your whole wishlist in one go from the Quick Access Menu, even with hundreds of games.
 - Prices are cached in a small local database, with a configurable refresh delay (1 hour to 7 days).
-- Polite by design: public sitemap only, `robots.txt` respected, one request per second.
+- Polite by design: public sitemap only, `robots.txt` respected (refreshed daily), one request per second, an identified `User-Agent`, a single allowed host and bounded downloads.
 - Available in the 29 languages supported by SteamOS: the plugin follows the language configured in SteamOS, nothing to set.
 
 ## Installation
@@ -71,7 +71,7 @@ sudo systemctl restart plugin_loader
 
 ## Known limitations
 
-- Matching relies on the game title. Editions and titles that differ between Steam and Instant Gaming are skipped rather than guessed.
+- Matching relies on the game title, then on the English name Steam gives for the app id (useful when SteamOS is not in English). Editions and titles that differ between Steam and Instant Gaming are skipped rather than guessed.
 - Only games sold on Steam-compatible launchers by Instant Gaming get a badge (Battle.net and Xbox titles do not).
 - The Steam wishlist markup can change with a client update.
 - Prices are shown in euros only.
@@ -85,10 +85,13 @@ pre-commit run --all-files            # fast checks, run on every commit
 pre-commit run --all-files --hook-stage pre-push   # + tests and build
 ```
 
-The hooks mirror the CI: ruff, size limits, manifest check and `tsc` on commit;
-`pytest`, the JS tests and the rollup build on push.
+The hooks mirror the CI: ruff, size limits, manifest check, Biome and `tsc` on commit;
+`pytest`, the JS tests and the rollup build on push. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(scope): …`), checked by a `commit-msg` hook.
 
-Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) is enforced by `tests/test_architecture.py`.
+Python tools are installed from a hashed lock: edit `requirements-dev.in`, then run
+`uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt`.
+
+Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) is enforced by `tests/test_architecture.py`, which also keeps I/O libraries out of the two inner layers. The SQLite schema evolves through ordered migrations (`infrastructure/sqlite/schema.py`).
 
 ```
 main.py                     Decky entry point (thin)

@@ -2,7 +2,7 @@ import asyncio
 from datetime import timedelta
 from pathlib import Path
 
-from tests.fakes import FakeClock, FakeGateway, FakeProvider
+from tests.fakes import FakeClock, FakeGateway, FakeProvider, make_board
 
 from decky_ig.application.caching_provider import CachingProvider
 from decky_ig.application.quote_service import QuoteService
@@ -27,7 +27,7 @@ def _watcher(
 ) -> tuple[WishlistWatcher, FakeGateway]:
     settings = SettingsService(JsonSettingsStore(tmp_path / "s.json"))
     gateway = FakeGateway(_games(count))
-    resolver = BatchResolver(QuoteService(provider))
+    resolver = BatchResolver(QuoteService(provider), make_board(settings))
     store = SqliteQuoteStore(Database(tmp_path / "q.db"))
     desk = RefreshDesk(gateway, store, resolver)
     return WishlistWatcher(gateway, resolver, settings, desk), gateway

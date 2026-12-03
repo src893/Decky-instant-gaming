@@ -27,10 +27,18 @@ function render(window, price, inStock = true) {
 const badgeOf = (window) => window.document.querySelectorAll('[data-dig-badge]');
 
 test('extract reads the app id and the title', () => {
-  const rows = open().eval(script('extract'));
+  const { rows, badged } = open().eval(script('extract'));
   assert.deepEqual(JSON.parse(JSON.stringify(rows)), [
     { appId: 1336490, title: 'Against the Storm' },
   ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(badged)), []);
+});
+
+test('extract reports the rows that already carry a badge', () => {
+  const window = open();
+  render(window, '12,34€');
+  const { badged } = window.eval(script('extract'));
+  assert.deepEqual(JSON.parse(JSON.stringify(badged)), [1336490]);
 });
 
 test('render replaces the discount box with the logo and keeps one price', () => {
@@ -183,7 +191,7 @@ function openBare() {
 }
 
 test('extract also reads rows that have no discount box', () => {
-  const rows = openBare().eval(script('extract'));
+  const { rows } = openBare().eval(script('extract'));
   assert.equal(JSON.parse(JSON.stringify(rows))[0].appId, 1245620);
 });
 

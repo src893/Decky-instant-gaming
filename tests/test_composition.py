@@ -20,7 +20,7 @@ def _load_main() -> ModuleType:
 
 
 def test_builder_wires_a_complete_facade(tmp_path: Path) -> None:
-    facade = FacadeBuilder(AppPaths(tmp_path, tmp_path)).build()
+    facade = FacadeBuilder(AppPaths(tmp_path, tmp_path, tmp_path)).build()
     assert facade.settings.current.enabled
     assert len(facade.closers) == 2
     assert facade.quotes.get(1) is None
@@ -32,6 +32,7 @@ def decky(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     module.__dict__.update(
         DECKY_PLUGIN_RUNTIME_DIR=str(tmp_path),
         DECKY_PLUGIN_LOG_DIR=str(tmp_path),
+        DECKY_PLUGIN_SETTINGS_DIR=str(tmp_path),
         DECKY_PLUGIN_VERSION="0.0.0",
     )
     monkeypatch.setitem(sys.modules, "decky", module)

@@ -5,6 +5,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- A corrupt or unexpected `settings.json` no longer prevents the plugin from starting; an unreadable SQLite file is set aside (`.corrupt`) and rebuilt, and a failing cache only costs a refetch.
+- Chrome DevTools errors and malformed wishlist rows no longer crash a polling cycle; a failure streak is logged once instead of every 1.5 s, and DevTools calls time out after 5 s.
+- Prices now expire in memory with the configured refresh delay (they used to be fetched once per session), and a quote that disappears upstream is removed.
+- Titles in non-Latin scripts (Cyrillic, CJK, Thai, Arabic, Greek…) are no longer reduced to a meaningless key: the game is matched through its English name instead. Diacritics such as `Ō` are folded correctly.
+- `ttl_hours` rejects booleans.
+
+### Security
+- Downloads are bounded (25 MB) and sitemaps cannot inflate past 100 MB; requests stay on `www.instant-gaming.com` over HTTPS and every redirect is vetted against the host list and `robots.txt`.
+- `robots.txt` follows RFC 9309: it is reloaded every 24 hours, a missing file (4xx) allows everything and a server error (5xx) stops the plugin.
+- The `User-Agent` carries the plugin version and the project URL.
+- GitHub Actions are pinned to commit SHAs, workflows run with read-only permissions, Python tools install from a hashed lock, and releases ship a SHA-256 file and a build provenance attestation.
+
+### Added
+- English-name resolution through the Steam store API (cached 30 days, misses 1 day) as a fallback when a wishlist title is not found.
+- Rotating plugin log (512 KB, 2 backups).
+- Biome linting for the TypeScript, the tests and the injected scripts; runtime validation of the scan report.
+- `tools/changelog.py`: release notes are taken from this file, and the release fails when the version has none.
+- Conventional Commits check (`commit-msg` hook) and Dependabot for pre-commit hooks.
+
+### Changed
+- Settings are stored in Decky's settings directory; the previous location is still read until the next save.
+- The SQLite database uses WAL, a busy timeout, ordered migrations (`PRAGMA user_version`) and explicit columns; prefix search uses a range query.
+- The badge is only redrawn when the displayed prices or the badges present on the page changed.
+- Price extraction reads JSON-LD structured data first.
+- `PluginFacade` exposes use cases instead of its internals; settings and scan results are typed dictionaries; the HTTP fetcher is split into transport, robots gate and redirect handling.
+- Release notes, CI and release share one reusable `checks` workflow.
+
 ## [1.1.1] - 2026-12-02
 
 ### Added
