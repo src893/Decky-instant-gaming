@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
 ### Fixed
 - A corrupt or unexpected `settings.json` no longer prevents the plugin from starting; an unreadable SQLite file is set aside (`.corrupt`) and rebuilt, and a failing cache only costs a refetch.
 - Chrome DevTools errors and malformed wishlist rows no longer crash a polling cycle; a failure streak is logged once instead of every 1.5 s, and DevTools calls time out after 5 s.
