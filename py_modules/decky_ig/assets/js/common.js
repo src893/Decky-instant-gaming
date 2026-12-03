@@ -56,6 +56,12 @@ function extractRows() {
   return allRows().map((row) => ({ appId: appIdOf(row), title: titleOf(row) }));
 }
 
+function badgedIds() {
+  return [...document.querySelectorAll(`[${BADGE_ATTR}]`)]
+    .map((badge) => appIdOf(badge.closest(SELECTORS.row)))
+    .filter((appId) => appId !== null);
+}
+
 function requestRefresh(appId) {
   window.__digRefresh = [...(window.__digRefresh ?? []), appId];
 }

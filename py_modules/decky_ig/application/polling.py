@@ -7,10 +7,13 @@ LOG = logging.getLogger(__name__)
 
 
 class PollingLoop:
+    """Runs an action forever; a failure streak is logged once, not every tick."""
+
     def __init__(self, action: Callable[[], Awaitable[None]], interval: float) -> None:
         self._action = action
         self._interval = interval
         self._task: asyncio.Task[None] | None = None
+        self._failing = False
 
     def start(self) -> None:
         self._task = asyncio.get_running_loop().create_task(self._run())
@@ -31,4 +34,8 @@ class PollingLoop:
         try:
             await self._action()
         except Exception:
-            LOG.exception("polling action failed")
+            level = logging.DEBUG if self._failing else logging.ERROR
+            LOG.log(level, "polling action failed", exc_info=True)
+            self._failing = True
+        else:
+            self._failing = False

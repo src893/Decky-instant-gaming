@@ -6,7 +6,7 @@ from decky_ig.application.polling import PollingLoop
 from decky_ig.application.scanner import ScanReport, WishlistScanner
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.application.watcher import WishlistWatcher
-from decky_ig.domain.ports import LayoutInspector, LogControl, QuoteStore
+from decky_ig.domain.ports import LayoutInspector, LogControl
 from decky_ig.domain.settings import Settings
 
 
@@ -34,12 +34,12 @@ class FakeScanner:
         return ScanReport(3, 2)
 
 
-class FakeQuotes:
+class FakeEvents:
     def __init__(self, journal: Journal) -> None:
         self.journal = journal
 
-    def clear(self) -> None:
-        self.journal.note("clear")
+    def publish(self, event: object) -> None:
+        self.journal.note(type(event).__name__)
 
 
 class FakeLayout:
@@ -68,7 +68,7 @@ def _facade(journal: Journal) -> PluginFacade:
         SettingsService(MemoryStore()),
         cast(WishlistWatcher, FakeWatcher(journal)),
         cast(WishlistScanner, FakeScanner()),
-        cast(QuoteStore, FakeQuotes(journal)),
+        FakeEvents(journal),
         cast(LayoutInspector, FakeLayout()),
         cast(LogControl, FakeLog()),
         (close, close),
@@ -80,10 +80,10 @@ def test_facade_updates_settings_and_returns_them() -> None:
     assert result["enabled"] is False
 
 
-def test_facade_clear_cache_empties_quotes_then_resets_the_watcher() -> None:
+def test_facade_clear_cache_announces_the_event() -> None:
     journal = Journal()
     asyncio.run(_facade(journal).clear_cache())
-    assert journal.events == ["clear", "reset"]
+    assert journal.events == ["CacheCleared"]
 
 
 def test_facade_reports_scan_and_layout_dump() -> None:

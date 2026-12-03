@@ -1,38 +1,47 @@
-import asyncio
 import logging
 from collections.abc import Awaitable, Callable
-from dataclasses import asdict, astuple, dataclass
+from dataclasses import dataclass
+from typing import Any
 
-from decky_ig.application.scanner import WishlistScanner
-from decky_ig.application.settings_service import SettingsService
+from decky_ig.application.scanner import ScanPayload, WishlistScanner
+from decky_ig.application.settings_service import SettingsPayload, SettingsService
 from decky_ig.application.watcher import WishlistWatcher
-from decky_ig.domain.ports import LayoutInspector, LogControl, QuoteStore
+from decky_ig.domain.events import CacheCleared
+from decky_ig.domain.ports import EventPublisher, LayoutInspector, LogControl
 
 LOG = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
 class PluginFacade:
+    """Single entry point of the use cases; callers never reach its parts."""
+
     settings: SettingsService
     watcher: WishlistWatcher
     scanner: WishlistScanner
-    quotes: QuoteStore
+    events: EventPublisher
     gateway: LayoutInspector
     log: LogControl
     closers: tuple[Callable[[], Awaitable[None]], ...]
 
-    def update_settings(self, changes: dict[str, object]) -> dict[str, object]:
+    def start(self) -> None:
+        self.watcher.start()
+
+    def get_settings(self) -> SettingsPayload:
+        return self.settings.as_payload()
+
+    def update_settings(self, changes: dict[str, Any]) -> SettingsPayload:
         self.settings.update(changes)
-        return self.settings.as_dict()
+        return self.settings.as_payload()
+
+    def reset_logs(self) -> None:
+        self.log.reset()
 
     async def clear_cache(self) -> None:
-        await asyncio.to_thread(self.quotes.clear)
-        self.watcher.reset()
+        self.events.publish(CacheCleared())
 
-    async def scan_wishlist(self) -> dict[str, int]:
-        report = await self.scanner.scan()
-        LOG.info("wishlist scan: %d game(s), %d with a badge", *astuple(report))
-        return asdict(report)
+    async def scan_wishlist(self) -> ScanPayload:
+        return (await self.scanner.scan()).as_payload()
 
     async def dump_price_block(self) -> int:
         html = await self.gateway.dump_price_block()

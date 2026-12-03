@@ -49,6 +49,11 @@ class RegionRank(IntEnum):
         return None
 
 
+def rank_of(region: RegionRank, launcher: Launcher) -> int:
+    """Lower is preferred. Launcher steps (>= 5) outweigh the region span (<= 2)."""
+    return int(region) + int(launcher)
+
+
 class SlugName:
     @staticmethod
     def strip_platforms(tokens: list[str]) -> list[str]:
@@ -80,7 +85,7 @@ class LeadingSlug:
     def _steam(tokens: list[str]) -> tuple[list[str], int] | None:
         head = len(LEADING_LAUNCHER)
         if len(tokens) > head and tokens[:head] == LEADING_LAUNCHER:
-            return tokens[head:], int(RegionRank.NO_REGION)
+            return tokens[head:], rank_of(RegionRank.NO_REGION, Launcher.STEAM)
         return None
 
     @staticmethod
@@ -97,7 +102,9 @@ class LeadingSlug:
         ):
             skip += 1
         return (
-            (name[skip:], int(RegionRank.NO_REGION + launcher)) if name[skip:] else None
+            (name[skip:], rank_of(RegionRank.NO_REGION, launcher))
+            if name[skip:]
+            else None
         )
 
 
@@ -132,7 +139,7 @@ class SlugParser:
         region = [t for t in tokens[split + 1 :] if t not in LAUNCHER_WORDS]
         rank = RegionRank.of(region)
         launcher = Launcher.of(tokens[split])
-        return None if rank is None or launcher is None else rank + launcher
+        return None if rank is None or launcher is None else rank_of(rank, launcher)
 
     @staticmethod
     def _entry(name: list[str], rank: int, url: str) -> CatalogEntry:

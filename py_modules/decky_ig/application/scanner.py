@@ -1,15 +1,25 @@
 from dataclasses import dataclass
+from typing import TypedDict
 
 from decky_ig.application.resolver import BatchResolver
 from decky_ig.application.settings_service import SettingsService
+from decky_ig.domain.events import NoEvents, ScanFinished
 from decky_ig.domain.models import GameRef
-from decky_ig.domain.ports import WishlistGateway
+from decky_ig.domain.ports import EventPublisher, WishlistGateway
+
+
+class ScanPayload(TypedDict):
+    total: int
+    matched: int
 
 
 @dataclass(frozen=True, slots=True)
 class ScanReport:
     total: int
     matched: int
+
+    def as_payload(self) -> ScanPayload:
+        return {"total": self.total, "matched": self.matched}
 
 
 class WishlistScanner:
@@ -18,10 +28,12 @@ class WishlistScanner:
         gateway: WishlistGateway,
         resolver: BatchResolver,
         settings: SettingsService,
+        events: EventPublisher | None = None,
     ) -> None:
         self._gateway = gateway
         self._resolver = resolver
         self._settings = settings
+        self._events = events or NoEvents()
 
     async def scan(self) -> ScanReport:
         games = await self._read()
@@ -31,7 +43,9 @@ class WishlistScanner:
         quotes = self._resolver.visible(games)
         if games:
             await self._gateway.render(quotes)
-        return ScanReport(len(games), len(quotes))
+        report = ScanReport(len(games), len(quotes))
+        self._events.publish(ScanFinished(report.total, report.matched))
+        return report
 
     async def _read(self) -> list[GameRef]:
         if not self._settings.current.enabled:

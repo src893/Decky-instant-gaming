@@ -1,0 +1,46 @@
+"""Ordered schema migrations; `PRAGMA user_version` records how many ran.
+
+Add a new script at the end to change the schema, never edit a released one.
+Every script ends with the `user_version` it brings the database to.
+"""
+
+FIRST = """
+DROP TABLE IF EXISTS quotes;
+CREATE TABLE IF NOT EXISTS price_quotes (
+    app_id INTEGER PRIMARY KEY,
+    url TEXT,
+    price_cents INTEGER,
+    in_stock INTEGER NOT NULL,
+    fetched_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS catalog (
+    name_key TEXT NOT NULL,
+    url TEXT NOT NULL,
+    rank INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS catalog_name ON catalog (name_key, rank);
+CREATE TABLE IF NOT EXISTS catalog_meta (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    refreshed_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS catalog_format (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    version INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS quote_format (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    version INTEGER NOT NULL
+);
+PRAGMA user_version = 1;
+"""
+
+APP_NAMES = """
+CREATE TABLE IF NOT EXISTS app_names (
+    app_id INTEGER PRIMARY KEY,
+    name TEXT,
+    fetched_at TEXT NOT NULL
+);
+PRAGMA user_version = 2;
+"""
+
+MIGRATIONS = (FIRST, APP_NAMES)

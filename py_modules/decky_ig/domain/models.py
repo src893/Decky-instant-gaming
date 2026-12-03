@@ -22,6 +22,12 @@ class CacheEntry:
 
 
 @dataclass(frozen=True, slots=True)
+class NameEntry:
+    name: str | None
+    fetched_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class CatalogEntry:
     name_key: str
     url: str

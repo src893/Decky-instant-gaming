@@ -8,9 +8,9 @@ BATCH_SIZE = 8
 
 
 class BatchResolver:
-    def __init__(self, service: QuoteService) -> None:
+    def __init__(self, service: QuoteService, board: PriceBoard) -> None:
         self._service = service
-        self._board = PriceBoard()
+        self._board = board
         self._lock = asyncio.Lock()
 
     def has_pending(self, games: list[GameRef]) -> bool:
@@ -21,9 +21,6 @@ class BatchResolver:
 
     def forget(self, app_ids: list[int]) -> None:
         self._board.forget(app_ids)
-
-    def reset(self) -> None:
-        self._board.reset()
 
     async def resolve(self, games: list[GameRef], limit: int = BATCH_SIZE) -> bool:
         async with self._lock:

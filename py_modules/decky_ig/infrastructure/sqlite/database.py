@@ -1,68 +1,99 @@
+import logging
 import sqlite3
-from collections.abc import Iterator
+import threading
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
-QUOTES_TABLE = """
-CREATE TABLE IF NOT EXISTS price_quotes (
-    app_id INTEGER PRIMARY KEY,
-    url TEXT,
-    price_cents INTEGER,
-    in_stock INTEGER NOT NULL,
-    fetched_at TEXT NOT NULL
-)
-"""
-DROP_LEGACY_QUOTES = "DROP TABLE IF EXISTS quotes"
-CATALOG_TABLE = """
-CREATE TABLE IF NOT EXISTS catalog (
-    name_key TEXT NOT NULL,
-    url TEXT NOT NULL,
-    rank INTEGER NOT NULL
-)
-"""
-CATALOG_INDEX = "CREATE INDEX IF NOT EXISTS catalog_name ON catalog (name_key, rank)"
-CATALOG_META = """
-CREATE TABLE IF NOT EXISTS catalog_meta (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    refreshed_at TEXT NOT NULL
-)
-"""
-CATALOG_FORMAT = """
-CREATE TABLE IF NOT EXISTS catalog_format (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    version INTEGER NOT NULL
-)
-"""
-QUOTE_FORMAT = """
-CREATE TABLE IF NOT EXISTS quote_format (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    version INTEGER NOT NULL
-)
-"""
-SCHEMA = (
-    DROP_LEGACY_QUOTES,
-    QUOTES_TABLE,
-    CATALOG_TABLE,
-    CATALOG_INDEX,
-    CATALOG_META,
-    CATALOG_FORMAT,
-    QUOTE_FORMAT,
-)
+from decky_ig.domain.errors import StorageError
+from decky_ig.infrastructure.sqlite.schema import MIGRATIONS
+
+LOG = logging.getLogger(__name__)
+BUSY_TIMEOUT = 5.0
+JOURNAL = "PRAGMA journal_mode = WAL"
+SYNCHRONOUS = "PRAGMA synchronous = NORMAL"
+VERSION = "PRAGMA user_version"
+
+
+def _connect(path: Path) -> sqlite3.Connection:
+    try:
+        return sqlite3.connect(path, timeout=BUSY_TIMEOUT)
+    except sqlite3.Error as error:
+        raise StorageError(str(error)) from error
+
+
+@contextmanager
+def open_connection(path: Path) -> Iterator[sqlite3.Connection]:
+    """Commit on success; any SQLite failure surfaces as a `StorageError`."""
+    connection = _connect(path)
+    try:
+        connection.execute(SYNCHRONOUS)
+        yield connection
+        connection.commit()
+    except sqlite3.Error as error:
+        raise StorageError(str(error)) from error
+    finally:
+        connection.close()
+
+
+def _is_corruption(error: StorageError) -> bool:
+    cause = error.__cause__
+    locked = isinstance(cause, sqlite3.OperationalError)
+    return isinstance(cause, sqlite3.DatabaseError) and not locked
+
+
+class Migrator:
+    """Brings the file to the latest schema; rebuilds it when it is unreadable.
+
+    Everything stored is a cache, so a file that is not a database is set aside
+    (`.corrupt`) instead of keeping the plugin down.
+    """
+
+    def __init__(self, path: Path, migrations: Sequence[str]) -> None:
+        self._path = path
+        self._migrations = migrations
+
+    def run(self) -> None:
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self._apply()
+        except StorageError as error:
+            if not _is_corruption(error):
+                raise
+            self._quarantine()
+            self._apply()
+
+    def _apply(self) -> None:
+        with open_connection(self._path) as connection:
+            connection.execute(JOURNAL)
+            done = connection.execute(VERSION).fetchone()[0]
+            for script in self._migrations[done:]:
+                connection.executescript(script)
+
+    def _quarantine(self) -> None:
+        LOG.warning("database unreadable, rebuilding it: %s", self._path)
+        for stale in self._path.parent.glob(f"{self._path.name}-*"):
+            stale.unlink(missing_ok=True)
+        self._path.replace(self._path.with_suffix(".corrupt"))
 
 
 class Database:
-    def __init__(self, path: Path) -> None:
+    """SQLite file, created and migrated lazily on first use (thread-safe)."""
+
+    def __init__(self, path: Path, migrations: Sequence[str] = MIGRATIONS) -> None:
         self._path = path
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as connection:
-            for statement in SCHEMA:
-                connection.execute(statement)
+        self._migrator = Migrator(path, migrations)
+        self._ready = False
+        self._lock = threading.Lock()
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
-        connection = sqlite3.connect(self._path)
-        try:
+        self._ensure_ready()
+        with open_connection(self._path) as connection:
             yield connection
-            connection.commit()
-        finally:
-            connection.close()
+
+    def _ensure_ready(self) -> None:
+        with self._lock:
+            if not self._ready:
+                self._migrator.run()
+                self._ready = True

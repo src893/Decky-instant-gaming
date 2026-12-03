@@ -1,6 +1,8 @@
+import json
 import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from typing import Protocol
 
 CENTS_PER_UNIT = 100
@@ -10,6 +12,11 @@ PRICE_PATTERNS = (
     re.compile(rf'product:price:amount"\s+content="{AMOUNT}'),
     re.compile(rf'og:price:amount"\s+content="{AMOUNT}'),
     re.compile(rf'"price"\s*:\s*"?{AMOUNT}'),
+)
+
+
+LD_JSON = re.compile(
+    r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL
 )
 
 
@@ -33,6 +40,49 @@ class PatternPriceExtractor:
             yield to_cents(match.group(1), match.group(2))
 
 
+def _walk(node: object) -> Iterator[object]:
+    """Every `offers.price` value of a decoded JSON-LD document."""
+    if isinstance(node, list):
+        for item in node:
+            yield from _walk(item)
+    elif isinstance(node, dict):
+        yield from _offer_prices(node.get("offers"))
+        yield from _walk(node.get("@graph"))
+
+
+def _offer_prices(offers: object) -> Iterator[object]:
+    for offer in offers if isinstance(offers, list) else [offers]:
+        if isinstance(offer, dict) and "price" in offer:
+            yield offer["price"]
+
+
+def _cents(value: object) -> int | None:
+    try:
+        euros = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    return int(euros * CENTS_PER_UNIT) if euros >= 0 else None
+
+
+class JsonLdPriceExtractor:
+    """Reads the price from structured data, the least fragile source."""
+
+    def extract(self, html: str) -> int | None:
+        for block in LD_JSON.findall(html):
+            try:
+                document = json.loads(block)
+            except ValueError:
+                continue
+            cents = self._first_price(document)
+            if cents is not None:
+                return cents
+        return None
+
+    @staticmethod
+    def _first_price(document: object) -> int | None:
+        return next((c for c in map(_cents, _walk(document)) if c is not None), None)
+
+
 class PriceChain:
     """Chain of responsibility: the first link that finds a price wins."""
 
@@ -45,4 +95,5 @@ class PriceChain:
 
 
 def default_price_chain() -> PriceChain:
-    return PriceChain([PatternPriceExtractor(p) for p in PRICE_PATTERNS])
+    patterns = [PatternPriceExtractor(p) for p in PRICE_PATTERNS]
+    return PriceChain([JsonLdPriceExtractor(), *patterns])

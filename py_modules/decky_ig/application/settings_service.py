@@ -1,10 +1,15 @@
 from collections.abc import Mapping
-from dataclasses import asdict, fields, replace
+from dataclasses import fields, replace
 from datetime import timedelta
-from typing import Any
+from typing import Any, TypedDict
 
 from decky_ig.domain.ports import SettingsStore
 from decky_ig.domain.settings import Settings
+
+
+class SettingsPayload(TypedDict):
+    enabled: bool
+    ttl_hours: int
 
 
 class SettingsService:
@@ -28,5 +33,6 @@ class SettingsService:
         self._store.save(self._current)
         return self._current
 
-    def as_dict(self) -> dict[str, object]:
-        return asdict(self._current)
+    def as_payload(self) -> SettingsPayload:
+        current = self._current
+        return {"enabled": current.enabled, "ttl_hours": int(current.ttl_hours)}

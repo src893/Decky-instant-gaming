@@ -22,6 +22,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - English-name resolution through the Steam store API (cached 30 days, misses 1 day) as a fallback when a wishlist title is not found.
 - Rotating plugin log (512 KB, 2 backups).
 - Biome linting for the TypeScript, the tests and the injected scripts; runtime validation of the scan report.
+- Internal event bus (`CatalogRefreshed`, `CacheCleared`, `QuotesResolved`, `ScanFinished`): cache invalidation and logging are subscribers instead of callbacks wired by hand.
+- `ReadThroughCache` template shared by the quote and name caches; circuit breakers that fail fast for 2 minutes after 5 consecutive upstream failures; the watcher delegates each tick to explicit phases (dormant / showing / resolving).
+- Hypothesis property tests; CI runs on Python 3.11 and 3.13, prints a coverage summary and a weekly dependency audit workflow (`security.yml`).
 - `tools/changelog.py`: release notes are taken from this file, and the release fails when the version has none.
 - Conventional Commits check (`commit-msg` hook) and Dependabot for pre-commit hooks.
 

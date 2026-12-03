@@ -96,7 +96,7 @@ def test_refresh_reports_failure_when_nothing_usable_is_found(
     tmp_path: Path, reader: FailingReader | StaticReader
 ) -> None:
     store = SqliteCatalogStore(Database(tmp_path / "db.sqlite3"), 1)
-    refresher = CatalogRefresher(reader, store, lambda: None)
+    refresher = CatalogRefresher(reader, store)
     assert asyncio.run(refresher.refresh(FakeClock())) is False
 
 

@@ -12,7 +12,7 @@ class TtlHours(IntEnum):
 
 def _coerce_ttl(value: object) -> TtlHours:
     for member in TtlHours:
-        if member == value:
+        if member == value and not isinstance(value, bool):
             return member
     message = f"unsupported ttl_hours: {value!r}"
     raise ValueError(message)

@@ -1,20 +1,18 @@
-from datetime import timedelta
-
 from decky_ig.application.polling import PollingLoop
 from decky_ig.application.refresh_desk import RefreshDesk
 from decky_ig.application.resolver import BATCH_SIZE, BatchResolver
 from decky_ig.application.settings_service import SettingsService
-from decky_ig.domain.clock import utc_now
-from decky_ig.domain.cooldown import Cooldown
+from decky_ig.application.watcher_phases import Dormant, Phase, Resolving, Showing
 from decky_ig.domain.models import GameRef
 from decky_ig.domain.ports import WishlistGateway
 
 POLL_SECONDS = 1.5
-RETRY_DELAY = timedelta(seconds=30)
 __all__ = ["BATCH_SIZE", "WishlistWatcher"]
 
 
 class WishlistWatcher:
+    """Polls the wishlist page and delegates each tick to the matching phase."""
+
     def __init__(
         self,
         gateway: WishlistGateway,
@@ -24,9 +22,10 @@ class WishlistWatcher:
     ) -> None:
         self._gateway = gateway
         self._desk = desk
-        self._resolver = resolver
         self._settings = settings
-        self._retry = Cooldown(utc_now, RETRY_DELAY)
+        self._dormant = Dormant()
+        self._showing = Showing(resolver, gateway)
+        self._resolving = Resolving(resolver, gateway)
         self._loop = PollingLoop(self._tick, POLL_SECONDS)
 
     def start(self) -> None:
@@ -35,24 +34,19 @@ class WishlistWatcher:
     async def stop(self) -> None:
         await self._loop.stop()
 
-    def reset(self) -> None:
-        self._resolver.reset()
-
     async def _tick(self) -> None:
         await self._desk.apply()
-        games = await self._read_games()
+        phase, games = await self._observe()
+        await phase.run(games)
+
+    async def _observe(self) -> tuple[Phase, list[GameRef]]:
+        games = await self._games()
         if not games:
-            return
-        await self._resolve_new(games)
-        await self._gateway.render(self._resolver.visible(games))
+            return self._dormant, []
+        cooling = self._resolving.retry.active
+        return (self._showing if cooling else self._resolving), games
 
-    async def _read_games(self) -> list[GameRef] | None:
+    async def _games(self) -> list[GameRef]:
         if not self._settings.current.enabled:
-            return None
-        return await self._gateway.read_games()
-
-    async def _resolve_new(self, games: list[GameRef]) -> None:
-        if self._retry.active:
-            return
-        if not await self._resolver.resolve(games, BATCH_SIZE):
-            self._retry.start()
+            return []
+        return await self._gateway.read_games() or []

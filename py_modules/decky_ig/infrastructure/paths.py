@@ -8,6 +8,7 @@ ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
 class AppPaths:
     data_dir: Path
     log_dir: Path
+    settings_dir: Path
 
     @property
     def database(self) -> Path:
@@ -15,6 +16,11 @@ class AppPaths:
 
     @property
     def settings_file(self) -> Path:
+        return self.settings_dir / "settings.json"
+
+    @property
+    def legacy_settings_file(self) -> Path:
+        """Where releases up to 1.1.x kept the settings."""
         return self.data_dir / "settings.json"
 
     @property

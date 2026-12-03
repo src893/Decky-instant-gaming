@@ -15,6 +15,14 @@ PRODUCT = (
 )
 
 
+class Tap:
+    def __init__(self, sink: list[bool]) -> None:
+        self.sink = sink
+
+    def publish(self, _event: object) -> None:
+        self.sink.append(True)
+
+
 def _catalog(tmp_path: Path, refreshed: list[bool]) -> SitemapCatalog:
     fetcher = FakeFetcher({SITEMAP_URL: f"<loc>{PRODUCT}</loc>"})
     store = SqliteCatalogStore(Database(tmp_path / "db.sqlite3"), 1)
@@ -22,7 +30,7 @@ def _catalog(tmp_path: Path, refreshed: list[bool]) -> SitemapCatalog:
         SitemapReader(fetcher),
         store,
         timedelta(days=7),
-        on_refresh=lambda: refreshed.append(True),
+        events=Tap(refreshed),
     )
 
 

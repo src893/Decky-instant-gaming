@@ -1,10 +1,15 @@
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from functools import cache
 from urllib.parse import urlsplit
 
+from decky_ig.domain.clock import utc_now
+
 RULE_KEYS = ("allow", "disallow")
 WILDCARD_AGENT = "*"
+MAX_AGE = timedelta(hours=24)
 
 
 @cache
@@ -74,19 +79,25 @@ def _target(url: str) -> str:
 
 
 class RobotsPolicy:
-    def __init__(self, agent: str) -> None:
+    """Rules of robots.txt (RFC 9309), reloaded once they are a day old."""
+
+    def __init__(self, agent: str, clock: Callable[[], datetime] = utc_now) -> None:
         self._token = agent.partition("/")[0].split(maxsplit=1)[0].lower()
+        self._clock = clock
         self._rules: list[Rule] | None = None
+        self._loaded_at: datetime | None = None
 
     @property
     def loaded(self) -> bool:
-        return self._rules is not None
+        stamp = self._loaded_at
+        return stamp is not None and self._clock() - stamp < MAX_AGE
 
     def load(self, text: str) -> None:
         groups = parse_groups(text)
         specific = [g for g in groups if self._token in g.agents]
         chosen = specific or [g for g in groups if WILDCARD_AGENT in g.agents]
         self._rules = [rule for group in chosen for rule in group.rules]
+        self._loaded_at = self._clock()
 
     def allowed(self, url: str) -> bool:
         if self._rules is None:

@@ -9,15 +9,21 @@ permissions:
 
 jobs:
   backend:
+    # SteamOS ships Python 3.11; 3.13 catches deprecations before they bite.
+    name: backend (py${{ matrix.python }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install --require-hashes -r requirements-dev.txt
@@ -25,7 +31,14 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: python tools/check_sizes.py py_modules main.py tools tests
-      - run: pytest
+      - run: pytest --cov-report=term-missing --cov-report=xml
+      - name: Coverage summary
+        if: always() && matrix.python == '3.11'
+        run: |
+          {
+            echo "### Coverage (py3.11)"
+            python -c "import xml.etree.ElementTree as E;print(f'{float(E.parse(\"coverage.xml\").getroot().get(\"line-rate\"))*100:.2f} % of lines')"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   frontend:
     runs-on: ubuntu-latest

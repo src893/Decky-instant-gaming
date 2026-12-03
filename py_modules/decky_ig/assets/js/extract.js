@@ -1,1 +1,1 @@
-return extractRows();
+return { rows: extractRows(), badged: badgedIds() };

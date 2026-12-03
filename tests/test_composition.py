@@ -23,7 +23,6 @@ def test_builder_wires_a_complete_facade(tmp_path: Path) -> None:
     facade = FacadeBuilder(AppPaths(tmp_path, tmp_path, tmp_path)).build()
     assert facade.settings.current.enabled
     assert len(facade.closers) == 2
-    assert facade.quotes.get(1) is None
 
 
 @pytest.fixture

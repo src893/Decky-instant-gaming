@@ -1,6 +1,6 @@
 import { PanelSection } from "@decky/ui";
 import { backend } from "../backend/api";
-import type { ScanReport } from "../domain/scan";
+import { parseScanReport } from "../domain/scan";
 import type { Messages } from "../i18n/messages";
 import { ActionButton } from "./ActionButton";
 
@@ -10,7 +10,7 @@ interface Props {
 
 export function ScanSection({ messages }: Props) {
   const done = (result: unknown) => {
-    const { total, matched } = result as ScanReport;
+    const { total, matched } = parseScanReport(result);
     return messages.scanDone(total, matched);
   };
   return (

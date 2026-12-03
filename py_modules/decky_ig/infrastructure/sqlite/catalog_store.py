@@ -4,13 +4,17 @@ from decky_ig.domain.models import CatalogEntry
 from decky_ig.infrastructure.sqlite.database import Database
 
 FIND = "SELECT url FROM catalog WHERE name_key = ? ORDER BY rank LIMIT 1"
-NEAR = "SELECT DISTINCT name_key FROM catalog WHERE name_key LIKE ? LIMIT 50"
+NEAR = (
+    "SELECT DISTINCT name_key FROM catalog "
+    "WHERE name_key >= ? AND name_key < ? LIMIT 200"
+)
 NEAR_PREFIX = 12
+PREFIX_END = "\uffff"
 REFRESHED = "SELECT refreshed_at FROM catalog_meta WHERE id = 1"
 FORMAT = "SELECT version FROM catalog_format WHERE id = 1"
-INSERT = "INSERT INTO catalog VALUES (?, ?, ?)"
-STAMP = "INSERT OR REPLACE INTO catalog_meta VALUES (1, ?)"
-STAMP_FORMAT = "INSERT OR REPLACE INTO catalog_format VALUES (1, ?)"
+INSERT = "INSERT INTO catalog (name_key, url, rank) VALUES (?, ?, ?)"
+STAMP = "INSERT OR REPLACE INTO catalog_meta (id, refreshed_at) VALUES (1, ?)"
+STAMP_FORMAT = "INSERT OR REPLACE INTO catalog_format (id, version) VALUES (1, ?)"
 
 
 class SqliteCatalogStore:
@@ -24,9 +28,10 @@ class SqliteCatalogStore:
         return None if row is None else row[0]
 
     def near(self, name_key: str) -> list[str]:
-        pattern = f"{name_key[:NEAR_PREFIX]}%"
+        prefix = name_key[:NEAR_PREFIX]
         with self._database.connect() as connection:
-            return [row[0] for row in connection.execute(NEAR, (pattern,))]
+            rows = connection.execute(NEAR, (prefix, prefix + PREFIX_END))
+            return [row[0] for row in rows]
 
     def refreshed_at(self) -> datetime | None:
         with self._database.connect() as connection:

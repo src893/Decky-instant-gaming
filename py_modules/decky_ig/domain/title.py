@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 _ACCENT_GROUPS = {
     "a": "àáâãäå",
@@ -19,16 +20,27 @@ _FOLDS = {ord(char): plain for plain, chars in _ACCENT_GROUPS.items() for char i
 _DIGIT_GROUP = re.compile(r"(?<=\d),(?=\d)")
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 _EDITION = re.compile(
-    r"[\s:\u2013-]*(?:(?:complete|definitive|enhanced|reloaded|anniversary|ultimate"
-    r"|deluxe|gold|goty|remastered|legendary|premium|standard|director['\u2019]?s)"
-    r"\s+)+(?:edition|cut)\s*$",
+    r"[\s:\u2013\u2014-]*(?:(?:complete|definitive|enhanced|reloaded|anniversary"
+    r"|ultimate|deluxe|gold|goty|remastered|legendary|premium|standard"
+    r"|director['\u2019]?s)\s+)+(?:edition|cut)\s*$",
     re.IGNORECASE,
 )
 
 
-def normalize(title: str) -> str:
+def _fold(title: str) -> str:
+    """Lowercase, drop thousands separators and strip diacritics."""
     folded = _DIGIT_GROUP.sub("", title.lower()).translate(_FOLDS)
-    return _NON_ALNUM.sub("", folded)
+    decomposed = unicodedata.normalize("NFKD", folded)
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def normalize(title: str) -> str:
+    return _NON_ALNUM.sub("", _fold(title))
+
+
+def is_latin(title: str) -> bool:
+    """False when letters outside ASCII survive folding (Cyrillic, CJK, ...)."""
+    return all(c.isascii() or not c.isalpha() for c in _fold(title))
 
 
 MIN_PART = 8
@@ -48,6 +60,8 @@ def bridge_key(key: str, candidates: list[str]) -> str | None:
 
 
 def candidate_keys(title: str) -> list[str]:
-    full = normalize(title)
-    bare = normalize(_EDITION.sub("", title))
-    return [full] if bare in ("", full) else [full, bare]
+    """Catalog keys worth trying; empty when the title cannot be matched safely."""
+    if not is_latin(title):
+        return []
+    keys = dict.fromkeys([normalize(title), normalize(_EDITION.sub("", title))])
+    return [key for key in keys if key]

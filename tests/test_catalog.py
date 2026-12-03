@@ -20,6 +20,14 @@ class FakeReader:
         return [URL]
 
 
+class Tap:
+    def __init__(self, sink: list[int]) -> None:
+        self.sink = sink
+
+    def publish(self, _event: object) -> None:
+        self.sink.append(1)
+
+
 def _catalog(
     database: Database, reader: FakeReader, notified: list[int], version: int = 1
 ) -> SitemapCatalog:
@@ -29,7 +37,7 @@ def _catalog(
         store,
         timedelta(days=7),
         FakeClock(),
-        on_refresh=lambda: notified.append(1),
+        events=Tap(notified),
     )
 
 

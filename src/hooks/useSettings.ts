@@ -11,11 +11,22 @@ export function useSettings(): SettingsHandle {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
-    void backend.getSettings().then(setSettings);
+    let mounted = true;
+    backend
+      .getSettings()
+      .then((loaded) => mounted && setSettings(loaded))
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const update = useCallback(async (changes: Partial<Settings>) => {
-    setSettings(await backend.updateSettings(changes));
+    try {
+      setSettings(await backend.updateSettings(changes));
+    } catch {
+      setSettings(await backend.getSettings().catch(() => DEFAULT_SETTINGS));
+    }
   }, []);
 
   return { settings, update };

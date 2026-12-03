@@ -91,7 +91,7 @@ The hooks mirror the CI: ruff, size limits, manifest check, Biome and `tsc` on c
 Python tools are installed from a hashed lock: edit `requirements-dev.in`, then run
 `uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt`.
 
-Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) is enforced by `tests/test_architecture.py`, which also keeps I/O libraries out of the two inner layers. The SQLite schema evolves through ordered migrations (`infrastructure/sqlite/schema.py`).
+Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) is enforced by `tests/test_architecture.py`, which also keeps I/O libraries out of the two inner layers. Cross-cutting reactions (cache invalidation, logging) go through an event bus rather than callbacks; caches share one read-through template and the upstream calls sit behind circuit breakers. The SQLite schema evolves through ordered migrations (`infrastructure/sqlite/schema.py`).
 
 ```
 main.py                     Decky entry point (thin)

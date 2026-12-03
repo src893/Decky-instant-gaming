@@ -1,12 +1,32 @@
 from datetime import datetime
 from typing import Protocol
 
-from decky_ig.domain.models import CacheEntry, CatalogEntry, GameRef, PriceQuote
+from decky_ig.domain.models import (
+    CacheEntry,
+    CatalogEntry,
+    GameRef,
+    NameEntry,
+    PriceQuote,
+)
 from decky_ig.domain.settings import Settings
+
+
+class EventPublisher(Protocol):
+    def publish(self, event: object) -> None: ...
 
 
 class PriceProvider(Protocol):
     async def find(self, game: GameRef) -> PriceQuote | None: ...
+
+
+class NameResolver(Protocol):
+    async def english_name(self, app_id: int) -> str | None: ...
+
+
+class NameStore(Protocol):
+    def get(self, app_id: int) -> NameEntry | None: ...
+
+    def put(self, app_id: int, entry: NameEntry) -> None: ...
 
 
 class QuoteStore(Protocol):

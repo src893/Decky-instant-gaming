@@ -1,60 +1,66 @@
 from http import HTTPStatus
-
-import aiohttp
+from urllib.parse import urljoin
 
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.infrastructure.http_session import LazySession
 from decky_ig.infrastructure.instant_gaming.rate_limiter import RateLimiter
 from decky_ig.infrastructure.instant_gaming.robots import RobotsPolicy
+from decky_ig.infrastructure.instant_gaming.transport import (
+    ALLOWED_HOSTS,
+    HttpTransport,
+    Reply,
+    RobotsGate,
+)
 
-ROBOTS_URL = "https://www.instant-gaming.com/robots.txt"
-USER_AGENT = "decky-instant-gaming/0.1 (Decky Loader plugin; wishlist prices)"
+PROJECT_URL = "https://github.com/src893/Decky-instant-gaming"
+MAX_REDIRECTS = 3
+REDIRECTS = frozenset(
+    {
+        HTTPStatus.MOVED_PERMANENTLY,
+        HTTPStatus.FOUND,
+        HTTPStatus.SEE_OTHER,
+        HTTPStatus.TEMPORARY_REDIRECT,
+        HTTPStatus.PERMANENT_REDIRECT,
+    }
+)
+
+
+def user_agent(version: str) -> str:
+    return f"decky-instant-gaming/{version} (Decky Loader plugin; +{PROJECT_URL})"
 
 
 class HttpFetcher:
+    """Polite client: robots.txt, one host, bounded bodies, vetted redirects."""
+
     def __init__(
-        self, session: LazySession, limiter: RateLimiter, robots: RobotsPolicy
+        self,
+        session: LazySession,
+        limiter: RateLimiter,
+        robots: RobotsPolicy,
+        hosts: frozenset[str] = ALLOWED_HOSTS,
     ) -> None:
-        self._session = session
-        self._limiter = limiter
-        self._robots = robots
+        self._transport = HttpTransport(session, limiter)
+        self._gate = RobotsGate(self._transport, robots, hosts)
 
     async def get_bytes(self, url: str) -> bytes | None:
-        await self._ensure_robots()
-        if not self._robots.allowed(url):
-            message = f"blocked by robots.txt: {url}"
+        reply = await self._follow(url, MAX_REDIRECTS)
+        if reply.status == HTTPStatus.NOT_FOUND:
+            return None
+        if reply.status != HTTPStatus.OK:
+            message = f"unexpected status {reply.status}"
             raise ProviderUnavailableError(message)
-        return await self._download(url)
+        return reply.body
 
     async def get_text(self, url: str) -> str | None:
         data = await self.get_bytes(url)
         return None if data is None else data.decode("utf-8", "replace")
 
     async def close(self) -> None:
-        await self._session.close()
+        await self._transport.close()
 
-    async def _ensure_robots(self) -> None:
-        if self._robots.loaded:
-            return
-        data = await self._download(ROBOTS_URL)
-        if data is None:
-            message = "robots.txt unavailable"
-            raise ProviderUnavailableError(message)
-        self._robots.load(data.decode("utf-8", "replace"))
-
-    async def _download(self, url: str) -> bytes | None:
-        await self._limiter.wait()
-        try:
-            async with self._session.get().get(url) as response:
-                return await self._read(response)
-        except (aiohttp.ClientError, TimeoutError) as error:
-            message = f"request failed: {url}"
-            raise ProviderUnavailableError(message) from error
-
-    async def _read(self, response: aiohttp.ClientResponse) -> bytes | None:
-        if response.status == HTTPStatus.NOT_FOUND:
-            return None
-        if response.status != HTTPStatus.OK:
-            message = f"unexpected status {response.status}"
-            raise ProviderUnavailableError(message)
-        return await response.read()
+    async def _follow(self, url: str, hops: int) -> Reply:
+        await self._gate.vet(url)
+        reply = await self._transport.request(url)
+        if reply.status in REDIRECTS and reply.location and hops > 0:
+            return await self._follow(urljoin(url, reply.location), hops - 1)
+        return reply

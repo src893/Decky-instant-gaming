@@ -8,29 +8,37 @@ SELECT = (
 )
 DELETE = "DELETE FROM price_quotes WHERE app_id = ?"
 READ_FORMAT = "SELECT version FROM quote_format WHERE id = 1"
-STAMP_FORMAT = "INSERT OR REPLACE INTO quote_format VALUES (1, ?)"
-UPSERT = "INSERT OR REPLACE INTO price_quotes VALUES (?, ?, ?, ?, ?)"
+STAMP_FORMAT = "INSERT OR REPLACE INTO quote_format (id, version) VALUES (1, ?)"
+UPSERT = (
+    "INSERT OR REPLACE INTO price_quotes "
+    "(app_id, url, price_cents, in_stock, fetched_at) VALUES (?, ?, ?, ?, ?)"
+)
 
 
-def _to_entry(row: tuple[str | None, int | None, int, str]) -> CacheEntry:
+def _to_entry(row: tuple[str | None, int | None, int, str]) -> CacheEntry | None:
     url, cents, in_stock, fetched_at = row
+    try:
+        stamp = datetime.fromisoformat(fetched_at)
+    except ValueError:
+        return None
     quote = None
     if url is not None and cents is not None:
         quote = PriceQuote(url, cents, bool(in_stock))
-    return CacheEntry(quote, datetime.fromisoformat(fetched_at))
+    return CacheEntry(quote, stamp)
 
 
 class SqliteQuoteStore:
     def __init__(self, database: Database, version: int = 1) -> None:
         self._database = database
-        self._drop_quotes_of_other_formats(version)
+        self._version = version
 
-    def _drop_quotes_of_other_formats(self, version: int) -> None:
+    def prepare(self) -> None:
+        """Drop the quotes written with another data format."""
         with self._database.connect() as connection:
             row = connection.execute(READ_FORMAT).fetchone()
-            if row is None or row[0] != version:
+            if row is None or row[0] != self._version:
                 connection.execute("DELETE FROM price_quotes")
-                connection.execute(STAMP_FORMAT, (version,))
+                connection.execute(STAMP_FORMAT, (self._version,))
 
     def get(self, app_id: int) -> CacheEntry | None:
         with self._database.connect() as connection:

@@ -56,10 +56,10 @@ def test_outage_triggers_cooldown_then_recovers(tmp_path: Path) -> None:
     provider = FakeProvider(fail=True)
     watcher, gateway = _watcher(tmp_path, provider, 3)
     asyncio.run(_ticks(watcher, 1))
-    assert watcher._retry.active
+    assert watcher._resolving.retry.active
     assert gateway.rendered[-1] == set()
     provider.fail = False
-    watcher._retry._until = None
+    watcher._resolving.retry._until = None
     asyncio.run(_ticks(watcher, 1))
     assert gateway.rendered[-1] == {1, 2, 3}
 

@@ -15,19 +15,39 @@ def _to_entry(quote: PriceQuote) -> dict[str, object]:
     return {"text": format_price(quote.price_cents), "inStock": quote.in_stock}
 
 
+class _Memo:
+    """What the page showed last, to skip redraws that would change nothing."""
+
+    def __init__(self) -> None:
+        self.badged: set[int] = set()
+        self.drawn = ""
+
+    def observe(self, report: object) -> object:
+        if not isinstance(report, dict):
+            self.badged = set()
+            return None
+        ids = report.get("badged")
+        self.badged = {i for i in ids or [] if isinstance(i, int)}
+        return report.get("rows")
+
+    def is_current(self, signature: str, shown: set[int]) -> bool:
+        return signature == self.drawn and shown == self.badged
+
+
 class WishlistPage:
     def __init__(self, client: CefPort, scripts: ScriptSource, logo: str) -> None:
         self._client = client
         self._scripts = scripts
         self._logo = logo
         self._scroll = ScrollScanner(client, scripts)
+        self._memo = _Memo()
 
     async def read_games(self) -> list[GameRef] | None:
         tab = await self._tab()
         if tab is None:
             return None
-        rows = await self._client.evaluate(tab, self._scripts.build(Script.EXTRACT))
-        return to_games(rows)
+        report = await self._client.evaluate(tab, self._scripts.build(Script.EXTRACT))
+        return to_games(self._memo.observe(report))
 
     async def read_all_games(self) -> list[GameRef] | None:
         tab = await self._tab()
@@ -41,13 +61,17 @@ class WishlistPage:
         return [int(i) for i in ids] if isinstance(ids, list) else []
 
     async def render(self, quotes: dict[int, PriceQuote]) -> None:
+        prices = {str(i): _to_entry(q) for i, q in quotes.items()}
+        signature = json.dumps(prices, sort_keys=True)
+        if self._memo.is_current(signature, set(quotes)):
+            return
         tab = await self._tab()
         if tab is None:
             return
-        prices = {str(i): _to_entry(q) for i, q in quotes.items()}
         payload = {"logo": self._logo, "prices": prices}
         script = self._scripts.build(Script.RENDER, payload)
         await self._client.evaluate(tab, script)
+        self._memo.drawn = signature
 
     async def dump_price_block(self) -> str:
         tab = await self._tab()

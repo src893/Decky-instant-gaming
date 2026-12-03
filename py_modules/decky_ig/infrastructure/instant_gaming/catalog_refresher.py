@@ -4,8 +4,9 @@ from collections.abc import Callable
 from datetime import datetime
 
 from decky_ig.domain.errors import ProviderUnavailableError
+from decky_ig.domain.events import CatalogRefreshed, NoEvents
 from decky_ig.domain.models import CatalogEntry
-from decky_ig.domain.ports import CatalogStore, ProductParser
+from decky_ig.domain.ports import CatalogStore, EventPublisher, ProductParser
 from decky_ig.infrastructure.instant_gaming.contracts import UrlSource
 from decky_ig.infrastructure.instant_gaming.slugs import SlugParser
 
@@ -17,12 +18,12 @@ class CatalogRefresher:
         self,
         reader: UrlSource,
         store: CatalogStore,
-        on_refresh: Callable[[], None],
+        events: EventPublisher | None = None,
         parser: ProductParser | None = None,
     ) -> None:
         self._reader = reader
         self._store = store
-        self._on_refresh = on_refresh
+        self._events = events or NoEvents()
         self._parser = parser or SlugParser()
 
     async def refresh(self, now: Callable[[], datetime]) -> bool:
@@ -40,4 +41,4 @@ class CatalogRefresher:
 
     async def _save(self, entries: list[CatalogEntry], stamp: datetime) -> None:
         await asyncio.to_thread(self._store.replace_all, entries, stamp)
-        await asyncio.to_thread(self._on_refresh)
+        await asyncio.to_thread(self._events.publish, CatalogRefreshed(len(entries)))

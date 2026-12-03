@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.cooldown import Cooldown
 from decky_ig.domain.errors import ProviderUnavailableError
-from decky_ig.domain.ports import CatalogStore
+from decky_ig.domain.ports import CatalogStore, EventPublisher
 from decky_ig.infrastructure.instant_gaming.catalog_refresher import CatalogRefresher
 from decky_ig.infrastructure.instant_gaming.contracts import UrlSource
 
@@ -19,9 +19,9 @@ class SitemapCatalog:
         store: CatalogStore,
         max_age: timedelta,
         clock: Callable[[], datetime] = utc_now,
-        on_refresh: Callable[[], None] = lambda: None,
+        events: EventPublisher | None = None,
     ) -> None:
-        self._refresher = CatalogRefresher(reader, store, on_refresh)
+        self._refresher = CatalogRefresher(reader, store, events)
         self._store = store
         self._max_age = max_age
         self._clock = clock

@@ -7,12 +7,15 @@ export function IgIcon() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="Instant Gaming"
       viewBox={`0 0 ${VIEW} ${VIEW}`}
       width={SIZE}
       height={SIZE}
       fill="currentColor"
       style={{ display: "block", margin: "auto" }}
     >
+      <title>Instant Gaming</title>
       <mask id="dig-icon-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW} height={VIEW}>
         <image href={MASK} width={VIEW} height={VIEW} />
       </mask>

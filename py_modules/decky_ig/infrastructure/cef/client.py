@@ -25,6 +25,9 @@ def _request(expression: str) -> dict[str, Any]:
 
 
 def _unwrap(reply: dict[str, Any]) -> object:
+    if "error" in reply:
+        message = str(reply["error"].get("message", "protocol error"))
+        raise CefScriptError(message)
     result = reply["result"]
     if "exceptionDetails" in result:
         message = str(result["exceptionDetails"].get("text", "script failed"))

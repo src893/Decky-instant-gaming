@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -21,7 +22,7 @@ QUOTES = (
 
 
 def _query(path: Path, sql: str) -> list[tuple[object, ...]]:
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         return connection.execute(sql).fetchall()
 
 
@@ -40,9 +41,10 @@ def test_every_migration_records_its_own_version() -> None:
 
 def test_an_existing_unversioned_database_keeps_its_data(tmp_path: Path) -> None:
     path = tmp_path / "db.sqlite3"
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         connection.execute(QUOTES)
         connection.execute("INSERT INTO price_quotes VALUES (1, 'u', 100, 1, 'x')")
+        connection.commit()
     with Database(path).connect():
         pass
     assert _query(path, "SELECT app_id FROM price_quotes") == [(1,)]
@@ -82,9 +84,10 @@ def test_bad_sql_surfaces_as_a_storage_error(tmp_path: Path) -> None:
 def test_an_unreadable_date_is_a_cache_miss(tmp_path: Path) -> None:
     path = tmp_path / "db.sqlite3"
     store = SqliteQuoteStore(Database(path))
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         connection.execute(QUOTES)
         connection.execute("INSERT INTO price_quotes VALUES (9, 'u', 1, 1, 'garbage')")
+        connection.commit()
     assert store.get(9) is None
 
 
@@ -94,8 +97,9 @@ def test_name_store_round_trip_and_bad_date(tmp_path: Path) -> None:
     assert store.get(1) is None
     store.put(1, NameEntry(None, NOW))
     assert store.get(1) == NameEntry(None, NOW)
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         connection.execute("UPDATE app_names SET fetched_at = 'garbage'")
+        connection.commit()
     assert store.get(1) is None
 
 
