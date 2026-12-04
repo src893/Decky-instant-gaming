@@ -2,6 +2,9 @@ version: 2
 updates:
   - package-ecosystem: pip
     directory: /
+    commit-message:
+      prefix: build/deps
+      prefix-development: build/deps-dev
     schedule:
       interval: monthly
     groups:
@@ -9,6 +12,9 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: /
+    commit-message:
+      prefix: build/deps
+      prefix-development: build/deps-dev
     schedule:
       interval: monthly
     ignore:
@@ -25,9 +31,13 @@ updates:
         patterns: ["*"]
   - package-ecosystem: pre-commit
     directory: /
+    commit-message:
+      prefix: build/deps
     schedule:
       interval: monthly
   - package-ecosystem: github-actions
     directory: /
+    commit-message:
+      prefix: build/deps
     schedule:
       interval: monthly

@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Commits must be named `type/scope: Subject` (`commit-msg` hook and `commits` workflow on pull requests); Dependabot commits follow the same format. Version bumps and merge commits are exempt.
+
+### Changed
+- Conventional Commits check replaced by the `type/scope: Subject` rule.
+- `Money` value object (amount + currency, stored with a migration) replaces raw cents; contract tests run every storage adapter against an in-memory reference; import-linter enforces the layering and the no-I/O rule of the inner layers; `composition` and the slug parser are split into focused modules.
+
 ## [1.2.0] - 2026-12-03
 
 ### Fixed

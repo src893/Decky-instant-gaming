@@ -86,12 +86,12 @@ pre-commit run --all-files --hook-stage pre-push   # + tests and build
 ```
 
 The hooks mirror the CI: ruff, size limits, manifest check, Biome and `tsc` on commit;
-`pytest`, the JS tests and the rollup build on push. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(scope): …`), checked by a `commit-msg` hook.
+`pytest`, the JS tests and the rollup build on push. Every commit is named `type/scope: Subject` (e.g. `fix/scanner: Skip empty rows`; types `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`). Only version bumps (`Bump to X.Y.Z`) and merge commits are exempt. A `commit-msg` hook and the `commits` workflow (pull requests) refuse anything else.
 
 Python tools are installed from a hashed lock: edit `requirements-dev.in`, then run
 `uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt`.
 
-Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) is enforced by `tests/test_architecture.py`, which also keeps I/O libraries out of the two inner layers. Cross-cutting reactions (cache invalidation, logging) go through an event bus rather than callbacks; caches share one read-through template and the upstream calls sit behind circuit breakers. The SQLite schema evolves through ordered migrations (`infrastructure/sqlite/schema.py`).
+Code rules: functions up to 15 lines, methods up to 35, classes up to 50, strict `ruff` configuration. Layering (`domain` / `application` / `infrastructure`) and the ban on I/O libraries in the two inner layers are enforced by import-linter (`PYTHONPATH=py_modules lint-imports`, contracts in `pyproject.toml`). Cross-cutting reactions (cache invalidation, logging) go through an event bus rather than callbacks; caches share one read-through template and the upstream calls sit behind circuit breakers. The SQLite schema evolves through ordered migrations (`infrastructure/sqlite/schema.py`).
 
 ```
 main.py                     Decky entry point (thin)
