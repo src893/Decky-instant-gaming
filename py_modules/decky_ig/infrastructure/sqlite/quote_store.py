@@ -1,29 +1,32 @@
 from datetime import datetime
 
 from decky_ig.domain.models import CacheEntry, PriceQuote
+from decky_ig.domain.money import DEFAULT_CURRENCY, Money
 from decky_ig.infrastructure.sqlite.database import Database
 
 SELECT = (
-    "SELECT url, price_cents, in_stock, fetched_at FROM price_quotes WHERE app_id = ?"
+    "SELECT url, price_cents, currency, in_stock, fetched_at "
+    "FROM price_quotes WHERE app_id = ?"
 )
 DELETE = "DELETE FROM price_quotes WHERE app_id = ?"
 READ_FORMAT = "SELECT version FROM quote_format WHERE id = 1"
 STAMP_FORMAT = "INSERT OR REPLACE INTO quote_format (id, version) VALUES (1, ?)"
 UPSERT = (
     "INSERT OR REPLACE INTO price_quotes "
-    "(app_id, url, price_cents, in_stock, fetched_at) VALUES (?, ?, ?, ?, ?)"
+    "(app_id, url, price_cents, currency, in_stock, fetched_at) "
+    "VALUES (?, ?, ?, ?, ?, ?)"
 )
 
 
-def _to_entry(row: tuple[str | None, int | None, int, str]) -> CacheEntry | None:
-    url, cents, in_stock, fetched_at = row
+def _to_entry(row: tuple[str | None, int | None, str, int, str]) -> CacheEntry | None:
+    url, cents, currency, in_stock, fetched_at = row
     try:
         stamp = datetime.fromisoformat(fetched_at)
     except ValueError:
         return None
     quote = None
     if url is not None and cents is not None:
-        quote = PriceQuote(url, cents, bool(in_stock))
+        quote = PriceQuote(url, Money(cents, currency), bool(in_stock))
     return CacheEntry(quote, stamp)
 
 
@@ -50,7 +53,8 @@ class SqliteQuoteStore:
         values = (
             app_id,
             quote.url if quote else None,
-            quote.price_cents if quote else None,
+            quote.price.cents if quote else None,
+            quote.price.currency if quote else DEFAULT_CURRENCY,
             quote.in_stock if quote else True,
             entry.fetched_at.isoformat(),
         )

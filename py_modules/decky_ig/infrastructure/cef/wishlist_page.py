@@ -1,7 +1,6 @@
 import json
 
 from decky_ig.domain.models import GameRef, PriceQuote
-from decky_ig.domain.pricing import format_price
 from decky_ig.infrastructure.cef.client import CefTab
 from decky_ig.infrastructure.cef.contracts import CefPort, ScriptSource
 from decky_ig.infrastructure.cef.rows import to_games
@@ -12,7 +11,7 @@ WISHLIST_MARKER = "store.steampowered.com/wishlist"
 
 
 def _to_entry(quote: PriceQuote) -> dict[str, object]:
-    return {"text": format_price(quote.price_cents), "inStock": quote.in_stock}
+    return {"text": quote.price.format(), "inStock": quote.in_stock}
 
 
 class _Memo:

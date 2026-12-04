@@ -5,6 +5,7 @@ from typing import cast
 import pytest
 
 from decky_ig.domain.models import CacheEntry, CatalogEntry, PriceQuote
+from decky_ig.domain.money import Money
 from decky_ig.domain.settings import Settings, TtlHours
 from decky_ig.infrastructure.json_settings import JsonSettingsStore
 from decky_ig.infrastructure.sqlite.catalog_store import SqliteCatalogStore
@@ -16,9 +17,9 @@ NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 def test_quote_round_trip(tmp_path: Path) -> None:
     store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
-    store.put(1, CacheEntry(PriceQuote("u", 1499), NOW))
+    store.put(1, CacheEntry(PriceQuote("u", Money(1499)), NOW))
     store.put(2, CacheEntry(None, NOW))
-    assert store.get(1) == CacheEntry(PriceQuote("u", 1499), NOW)
+    assert store.get(1) == CacheEntry(PriceQuote("u", Money(1499)), NOW)
     assert store.get(2) == CacheEntry(None, NOW)
     store.clear()
     assert store.get(1) is None
@@ -26,8 +27,8 @@ def test_quote_round_trip(tmp_path: Path) -> None:
 
 def test_out_of_stock_flag_survives_the_store(tmp_path: Path) -> None:
     store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
-    store.put(1, CacheEntry(PriceQuote("u", 0, in_stock=False), NOW))
-    assert store.get(1) == CacheEntry(PriceQuote("u", 0, in_stock=False), NOW)
+    store.put(1, CacheEntry(PriceQuote("u", Money(0), in_stock=False), NOW))
+    assert store.get(1) == CacheEntry(PriceQuote("u", Money(0), in_stock=False), NOW)
 
 
 def test_catalog_prefers_lowest_rank(tmp_path: Path) -> None:
@@ -71,7 +72,7 @@ def test_quotes_stored_by_another_format_are_dropped(tmp_path: Path) -> None:
     database = Database(tmp_path / "db.sqlite3")
     first = SqliteQuoteStore(database, 1)
     first.prepare()
-    first.put(1, CacheEntry(PriceQuote("u", 1499), NOW))
+    first.put(1, CacheEntry(PriceQuote("u", Money(1499)), NOW))
     assert first.get(1) is not None
     second = SqliteQuoteStore(database, 2)
     second.prepare()

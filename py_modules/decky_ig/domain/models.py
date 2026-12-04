@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from decky_ig.domain.money import Money
+
 
 @dataclass(frozen=True, slots=True)
 class GameRef:
@@ -11,7 +13,7 @@ class GameRef:
 @dataclass(frozen=True, slots=True)
 class PriceQuote:
     url: str
-    price_cents: int
+    price: Money
     in_stock: bool = True
 
 

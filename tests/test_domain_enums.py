@@ -76,7 +76,7 @@ def test_quote_builder_trusts_the_stock_label_over_the_price() -> None:
     html = f'itemprop="price" content="12.50" {ALERT}'
     quote = default_quote_builder().build("u", html)
     assert quote is not None
-    assert (quote.price_cents, quote.in_stock) == (1250, False)
+    assert (quote.price.cents, quote.in_stock) == (1250, False)
 
 
 def test_quote_builder_without_price_or_label_gives_nothing() -> None:

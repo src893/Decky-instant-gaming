@@ -60,7 +60,7 @@ class LoggingQuoteObserver:
         LOG.info(
             "matched %s | cents=%d | sold_out=%s | %s | signals=%s",
             url,
-            quote.price_cents,
+            quote.price.cents,
             not quote.in_stock,
             price_candidates(page.html),
             stock_signals(page.html),

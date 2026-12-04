@@ -1,4 +1,5 @@
 from decky_ig.domain.models import PriceQuote
+from decky_ig.domain.money import Money
 from decky_ig.infrastructure.instant_gaming.extraction.diagnostics import (
     LoggingQuoteObserver,
     QuoteObserver,
@@ -33,7 +34,7 @@ class QuoteBuilder:
         if not sold_out and not price:
             self._observer.missing(url, html)
             return None
-        quote = PriceQuote(url, price or 0, not sold_out)
+        quote = PriceQuote(url, Money(price or 0), not sold_out)
         self._observer.matched(url, page, quote)
         return quote
 

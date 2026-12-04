@@ -7,6 +7,7 @@ import pytest
 from tests.fakes_http import FakeCefHttp, FakeResponse, FakeSocket
 
 from decky_ig.domain.models import PriceQuote
+from decky_ig.domain.money import Money
 from decky_ig.infrastructure.cef import scroll_scanner
 from decky_ig.infrastructure.cef.client import CefClient, CefScriptError, CefTab
 from decky_ig.infrastructure.cef.scripts import Script
@@ -98,7 +99,7 @@ def test_page_without_a_wishlist_tab_does_nothing() -> None:
     assert asyncio.run(page.read_all_games()) is None
     assert asyncio.run(page.take_refresh_requests()) == []
     assert asyncio.run(page.dump_price_block()) == ""
-    asyncio.run(page.render({1: PriceQuote("u", 100)}))
+    asyncio.run(page.render({1: PriceQuote("u", Money(100))}))
     assert port.expressions == []
 
 
@@ -116,7 +117,7 @@ def _renders(port: FakePort) -> int:
 def test_page_skips_a_redraw_that_would_change_nothing() -> None:
     row = {"appId": 7, "title": "T"}
     page, port = _page([WISHLIST], {str(Script.EXTRACT): {"rows": [row]}})
-    quotes = {7: PriceQuote("u", 100)}
+    quotes = {7: PriceQuote("u", Money(100))}
     asyncio.run(page.read_games())
     asyncio.run(page.render(quotes))
     port.answers[str(Script.EXTRACT)] = {"rows": [row], "badged": [7]}
@@ -130,11 +131,11 @@ def test_page_redraws_when_a_price_changes_or_a_badge_disappears() -> None:
     report = {"rows": [row], "badged": [7]}
     page, port = _page([WISHLIST], {str(Script.EXTRACT): report})
     asyncio.run(page.read_games())
-    asyncio.run(page.render({7: PriceQuote("u", 100)}))
-    asyncio.run(page.render({7: PriceQuote("u", 200)}))
+    asyncio.run(page.render({7: PriceQuote("u", Money(100))}))
+    asyncio.run(page.render({7: PriceQuote("u", Money(200))}))
     port.answers[str(Script.EXTRACT)] = {"rows": [row], "badged": []}
     asyncio.run(page.read_games())
-    asyncio.run(page.render({7: PriceQuote("u", 200)}))
+    asyncio.run(page.render({7: PriceQuote("u", Money(200))}))
     assert _renders(port) == 3
 
 
@@ -153,7 +154,7 @@ def test_page_takes_refresh_requests(answer: object, expected: list[int]) -> Non
 
 def test_page_renders_prices_with_the_logo() -> None:
     page, port = _page([WISHLIST], {})
-    asyncio.run(page.render({7: PriceQuote("u", 1999, in_stock=False)}))
+    asyncio.run(page.render({7: PriceQuote("u", Money(1999), in_stock=False)}))
     assert "data:logo" in port.expressions[0]
     assert "19,99" in port.expressions[0]
 

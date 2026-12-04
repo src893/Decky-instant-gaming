@@ -26,7 +26,7 @@ class RecordingObserver:
         self.events: list[str] = []
 
     def matched(self, _url: str, page: PageEvidence, quote: PriceQuote) -> None:
-        self.events.append(f"matched:{quote.price_cents}:{page.price_cents}")
+        self.events.append(f"matched:{quote.price.cents}:{page.price_cents}")
 
     def missing(self, url: str, _html: str) -> None:
         self.events.append(f"missing:{url}")

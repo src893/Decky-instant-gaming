@@ -55,13 +55,13 @@ def test_zero_price_is_reported_as_out_of_stock() -> None:
 def test_out_of_stock_page_without_price_still_yields_a_quote() -> None:
     quote = _find(SOLD_OUT)
     assert quote is not None
-    assert (quote.price_cents, quote.in_stock) == (0, False)
+    assert (quote.price.cents, quote.in_stock) == (0, False)
 
 
 def test_priced_page_in_stock() -> None:
     quote = _find('{"price": "14.99"}' + IN_STOCK)
     assert quote is not None
-    assert (quote.price_cents, quote.in_stock) == (1499, True)
+    assert (quote.price.cents, quote.in_stock) == (1499, True)
 
 
 def test_edition_suffix_is_a_fallback_key() -> None:
@@ -78,13 +78,13 @@ FILTER = '{"label":"Cacher les produits hors stock","value":"instock"}'
 def test_restock_alert_means_sold_out_even_with_a_price() -> None:
     quote = _find(f'{FILTER} {{"price": "28.34"}} {ALERT}')
     assert quote is not None
-    assert (quote.price_cents, quote.in_stock) == (2834, False)
+    assert (quote.price.cents, quote.in_stock) == (2834, False)
 
 
 def test_in_stock_span_means_in_stock_despite_the_filter_menu() -> None:
     quote = _find(f'{FILTER} {{"price": "6.59"}} {SPAN}')
     assert quote is not None
-    assert (quote.price_cents, quote.in_stock) == (659, True)
+    assert (quote.price.cents, quote.in_stock) == (659, True)
 
 
 def test_in_stock_span_wins_over_other_editions_alerts() -> None:
@@ -96,7 +96,7 @@ def test_in_stock_span_wins_over_other_editions_alerts() -> None:
 def test_sold_out_page_without_a_parsable_price_still_yields_a_quote() -> None:
     quote = _find(f'{{"price": "0.00"}} {ALERT}')
     assert quote is not None
-    assert (quote.price_cents, quote.in_stock) == (0, False)
+    assert (quote.price.cents, quote.in_stock) == (0, False)
 
 
 def test_filter_menu_alone_says_nothing_about_stock() -> None:

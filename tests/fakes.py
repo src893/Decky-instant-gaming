@@ -5,6 +5,7 @@ from decky_ig.application.settings_service import SettingsService
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.models import GameRef, PriceQuote
+from decky_ig.domain.money import Money
 
 
 def make_board(settings: SettingsService) -> PriceBoard:
@@ -20,7 +21,7 @@ class FakeProvider:
         self.calls.append(game.app_id)
         if self.fail:
             raise ProviderUnavailableError
-        return PriceQuote("https://example.test", game.app_id * 100)
+        return PriceQuote("https://example.test", Money(game.app_id * 100))
 
 
 class FakeGateway:

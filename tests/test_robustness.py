@@ -15,6 +15,7 @@ from decky_ig.application.polling import PollingLoop
 from decky_ig.application.price_board import PriceBoard
 from decky_ig.domain.errors import StorageError
 from decky_ig.domain.models import CacheEntry, GameRef, PriceQuote
+from decky_ig.domain.money import Money
 from decky_ig.domain.ports import QuoteStore
 from decky_ig.domain.settings import Settings, TtlHours
 from decky_ig.domain.title import candidate_keys
@@ -86,7 +87,7 @@ def _board(clock: FakeClock) -> PriceBoard:
 def test_board_asks_again_once_the_ttl_has_elapsed() -> None:
     clock, games = FakeClock(), [GameRef(1, "A")]
     board = _board(clock)
-    board.record({1: PriceQuote("u", 100)})
+    board.record({1: PriceQuote("u", Money(100))})
     assert board.pending(games) == []
     clock.advance(HOUR)
     assert board.pending(games) == games
@@ -95,7 +96,7 @@ def test_board_asks_again_once_the_ttl_has_elapsed() -> None:
 
 def test_board_drops_a_quote_that_disappeared_upstream() -> None:
     board, games = _board(FakeClock()), [GameRef(1, "A")]
-    board.record({1: PriceQuote("u", 100)})
+    board.record({1: PriceQuote("u", Money(100))})
     board.record({1: None})
     assert board.visible(games) == {}
 
@@ -127,12 +128,12 @@ class BrokenStore:
 
 class Inner:
     async def find(self, _game: GameRef) -> PriceQuote | None:
-        return PriceQuote("u", 1)
+        return PriceQuote("u", Money(1))
 
 
 def test_a_failing_quote_cache_only_costs_a_refetch() -> None:
     provider = CachingProvider(Inner(), cast(QuoteStore, BrokenStore()), lambda: HOUR)
-    assert asyncio.run(provider.find(GameRef(1, "A"))) == PriceQuote("u", 1)
+    assert asyncio.run(provider.find(GameRef(1, "A"))) == PriceQuote("u", Money(1))
 
 
 class Boom:

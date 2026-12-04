@@ -1,6 +1,6 @@
 import pytest
 
-from decky_ig.domain.pricing import format_price
+from decky_ig.domain.money import Money
 from decky_ig.domain.title import normalize
 
 
@@ -23,4 +23,4 @@ def test_normalize(title: str, key: str) -> None:
     ("cents", "text"), [(1499, "14,99€"), (1099, "10,99€"), (5, "0,05€")]
 )
 def test_format_price(cents: int, text: str) -> None:
-    assert format_price(cents) == text
+    assert Money(cents).format() == text
