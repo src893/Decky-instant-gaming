@@ -1,5 +1,7 @@
 name: commits
 
+# Every commit of a pull request must be named `type/scope: Subject`
+# (version bumps `Bump to X.Y.Z` and merge commits are exempt).
 on:
   pull_request:
 
