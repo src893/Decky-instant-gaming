@@ -86,7 +86,7 @@ pre-commit run --all-files --hook-stage pre-push   # + tests and build
 ```
 
 The hooks mirror the CI: ruff, size limits, manifest check, Biome and `tsc` on commit;
-`pytest`, the JS tests and the rollup build on push. Every commit is named `type/scope: Subject` (e.g. `fix/scanner: Skip empty rows`; types `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`). Only version bumps (`Bump to X.Y.Z`) and merge commits are exempt. A `commit-msg` hook and the `commits` workflow (pull requests) refuse anything else.
+`pytest`, the JS tests and the rollup build on push. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(scope): …`), checked by a `commit-msg` hook.
 
 Python tools are installed from a hashed lock: edit `requirements-dev.in`, then run
 `uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt`.

@@ -12,3 +12,4 @@ uv.lock
 *.corrupt
 .hypothesis/
 coverage.xml
+.import_linter_cache/

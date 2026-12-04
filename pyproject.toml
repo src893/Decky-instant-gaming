@@ -1,6 +1,6 @@
 [project]
 name = "decky-instant-gaming"
-version = "1.2.0"
+version = "1.1.1"
 requires-python = ">=3.11"
 
 [tool.ruff]
@@ -29,6 +29,9 @@ ignore = [
 pythonpath = ["py_modules", "."]
 testpaths = ["tests"]
 addopts = "--cov --cov-report=term:skip-covered"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -67,3 +70,23 @@ exclude_also = [
     "if TYPE_CHECKING:",
     "\\.\\.\\.$",
 ]
+
+[tool.importlinter]
+root_package = "decky_ig"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers only depend downwards"
+type = "layers"
+layers = [
+    "decky_ig.entrypoint",
+    "decky_ig.composition",
+    "decky_ig.application | decky_ig.infrastructure",
+    "decky_ig.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "The inner layers do no I/O themselves"
+type = "forbidden"
+source_modules = ["decky_ig.domain", "decky_ig.application"]
+forbidden_modules = ["aiohttp", "sqlite3", "certifi", "ssl", "socket", "zlib"]
