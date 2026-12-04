@@ -26,7 +26,7 @@ from decky_ig.infrastructure.instant_gaming.extraction.price import (
     JsonLdPriceExtractor,
     default_price_chain,
 )
-from decky_ig.infrastructure.instant_gaming.slugs import Launcher, RegionRank, rank_of
+from decky_ig.infrastructure.instant_gaming.ranking import Launcher, RegionRank, rank_of
 from decky_ig.infrastructure.json_settings import JsonSettingsStore
 from decky_ig.infrastructure.plugin_log import PluginLog
 

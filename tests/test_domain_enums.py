@@ -13,7 +13,7 @@ from decky_ig.infrastructure.instant_gaming.extraction.stock import (
     Availability,
     default_stock_chain,
 )
-from decky_ig.infrastructure.instant_gaming.slugs import Launcher, RegionRank
+from decky_ig.infrastructure.instant_gaming.ranking import Launcher, RegionRank
 
 
 def _raw(values: dict[str, Any]) -> Settings:
