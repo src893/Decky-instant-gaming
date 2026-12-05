@@ -44,9 +44,11 @@ def subjects_in(revision_range: str, cwd: Path | None = None) -> list[str]:
 
 
 def collect(argv: list[str]) -> list[str]:
-    """Subjects to check: a message file (commit-msg hook) or `--range A..B`."""
+    """Subjects to check: a message file, `--range A..B` or `--subject TEXT`."""
     if argv[:1] == ["--range"]:
         return subjects_in(argv[1])
+    if argv[:1] == ["--subject"]:
+        return [argv[1].strip()]
     return [subject_of(Path(argv[0]).read_text(encoding="utf-8"))]
 
 

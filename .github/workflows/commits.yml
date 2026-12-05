@@ -1,14 +1,28 @@
 name: commits
 
-# Every commit of a pull request must be named `type/scope: Subject`
+# The title and every commit of a pull request must be named `type/scope: Subject`
 # (version bumps `Bump to X.Y.Z` and merge commits are exempt).
 on:
   pull_request:
+    types: [opened, edited, synchronize, reopened]
 
 permissions:
   contents: read
 
 jobs:
+  title:
+    # A squash merge reuses the title as the commit message.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 tools/check_commit.py --subject "$TITLE"
+
   format:
     runs-on: ubuntu-latest
     timeout-minutes: 5

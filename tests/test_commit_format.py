@@ -66,6 +66,11 @@ def test_hook_mode_reads_the_message_file(tmp_path: Path) -> None:
     assert check.main(["x", str(bad)]) == 1
 
 
+def test_subject_mode_checks_a_pull_request_title() -> None:
+    assert check.main(["x", "--subject", "fix/a: Title"]) == 0
+    assert check.main(["x", "--subject", "Fix a thing"]) == 1
+
+
 def test_range_mode_checks_every_non_merge_commit(tmp_path: Path) -> None:
     def git(*args: str) -> None:
         subprocess.run(  # noqa: S603
