@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-04
+
 ### Added
 - Commits must be named `type/scope: Subject` (`commit-msg` hook and `commits` workflow on pull requests); Dependabot commits follow the same format. Version bumps and merge commits are exempt.
 
