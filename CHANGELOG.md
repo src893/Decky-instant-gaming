@@ -5,8 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-08
+
+### Fixed
+- The wishlist scan found no game, and so no Instant Gaming badge, unless the wishlist was sorted by "Custom order": rows were recognised by the drag-and-drop attributes that Steam only adds in that order. A row is now recognised by its own links (the smallest block holding the title link and another link to the same `/app/<id>`), so every sort order works. Rows that still carry the drag-and-drop attributes keep being read from them.
+- The scroll container, the detection of rows that already carry a badge and the price-block dump use the same row detection.
+
 ### Added
 - The `commits` workflow also checks the pull request title, which a squash merge uses as the commit message.
+- Tests run the injected scripts against the real wishlist row without its drag-and-drop attributes (extraction, badge mount, no double count of the image, title and price links).
 
 ## [1.2.1] - 2026-12-04
 

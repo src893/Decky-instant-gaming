@@ -1,6 +1,6 @@
 {
   "name": "decky-instant-gaming",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Instant Gaming prices inside the Steam wishlist",
   "type": "module",
   "scripts": {
