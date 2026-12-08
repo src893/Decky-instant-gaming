@@ -45,7 +45,7 @@ const host = first?.priceBox.closest('a')?.parentElement?.parentElement;
 return {
   url: location.href,
   rows: findRows().length,
-  rowAnchors: document.querySelectorAll(SELECTORS.row).length,
+  rowAnchors: rowElements().length,
   priceBoxes: document.querySelectorAll(SELECTORS.priceBox).length,
   badges: document.querySelectorAll(`[${BADGE_ATTR}]`).length,
   rowWidth: first ? Math.round(first.row.getBoundingClientRect().width) : 0,

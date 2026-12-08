@@ -4,6 +4,7 @@ const SELECTORS = {
   priceBox: 'a[href*="/app/"] > [role="link"]',
 };
 const ROW_ID = /^WishlistItem-(\d+)-/;
+const APP_PATH = /\/app\/(\d+)/;
 const BADGE_ATTR = 'data-dig-badge';
 const FALLBACK_SIZE = 48;
 const GAP = 16;
@@ -16,7 +17,9 @@ const PERCENT = /(\d+)\s*%/;
 const PRICE_TEXT = /\d[\d\s.,]*\s?€|€\s?\d/;
 
 function appIdOf(row) {
-  const match = ROW_ID.exec(row.getAttribute('data-rfd-draggable-id'));
+  const dragged = ROW_ID.exec(row.getAttribute('data-rfd-draggable-id') ?? '');
+  const href = row.querySelector(SELECTORS.appLink)?.getAttribute('href') ?? '';
+  const match = dragged ?? APP_PATH.exec(href);
   return match ? Number(match[1]) : null;
 }
 
@@ -42,12 +45,39 @@ function describeRow(row) {
   return { row, priceBox: row.querySelector(SELECTORS.priceBox) ?? barePriceBox(row) };
 }
 
+function rowAroundTitle(title) {
+  let node = title.parentElement;
+  while (node && node !== document.body) {
+    if (node.querySelectorAll(SELECTORS.appLink).length > 1) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function rowAroundBadge(badge) {
+  const dragged = badge.closest(SELECTORS.row);
+  if (dragged) return dragged;
+  let node = badge.parentElement;
+  while (node && node !== document.body) {
+    if ([...node.querySelectorAll(SELECTORS.appLink)].some(isTitleLink)) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function rowElements() {
+  const dragged = [...document.querySelectorAll(SELECTORS.row)];
+  if (dragged.length) return dragged;
+  const titles = [...document.querySelectorAll(SELECTORS.appLink)].filter(isTitleLink);
+  return [...new Set(titles.map(rowAroundTitle).filter(Boolean))];
+}
+
 function allRows() {
-  return [...document.querySelectorAll(SELECTORS.row)].filter((row) => appIdOf(row) !== null);
+  return rowElements().filter((row) => appIdOf(row) !== null);
 }
 
 function findRows() {
-  return [...document.querySelectorAll(SELECTORS.row)]
+  return rowElements()
     .map(describeRow)
     .filter(({ row, priceBox }) => priceBox && appIdOf(row) !== null);
 }
@@ -58,7 +88,9 @@ function extractRows() {
 
 function badgedIds() {
   return [...document.querySelectorAll(`[${BADGE_ATTR}]`)]
-    .map((badge) => appIdOf(badge.closest(SELECTORS.row)))
+    .map((badge) => rowAroundBadge(badge))
+    .filter(Boolean)
+    .map(appIdOf)
     .filter((appId) => appId !== null);
 }
 
@@ -121,7 +153,7 @@ function confirmRefresh(title, onYes) {
 }
 
 function scroller() {
-  let node = document.querySelector(SELECTORS.row)?.parentElement;
+  let node = rowElements()[0]?.parentElement;
   while (node && node !== document.body) {
     const scrollable = node.scrollHeight > node.clientHeight + 1;
     if (scrollable && /(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;

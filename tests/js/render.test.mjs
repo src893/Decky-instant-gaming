@@ -221,3 +221,39 @@ test('render never draws a logo taller than the cap', () => {
   const image = window.document.querySelector('[data-dig-badge] img');
   assert.equal(image.style.height, '40px');
 });
+
+const PLAIN = FIXTURE.replace(/ data-rfd-[a-z-]+="[^"]*"/g, '');
+
+function openPlain() {
+  return new JSDOM(`<body>${PLAIN}</body>`, { runScripts: 'outside-only' }).window;
+}
+
+test('the fixture without drag attributes really has none', () => {
+  assert.equal(PLAIN.includes('data-rfd'), false);
+});
+
+test('extract finds rows even when the list is not in drag-and-drop order', () => {
+  const { rows } = openPlain().eval(script('extract'));
+  assert.deepEqual(JSON.parse(JSON.stringify(rows)), [
+    { appId: 1336490, title: 'Against the Storm' },
+  ]);
+});
+
+test('render mounts the badge on a row without drag attributes', () => {
+  const window = openPlain();
+  const count = window.eval(script('render', { logo: LOGO, prices: { 1336490: { text: '12,34€', inStock: true } } }));
+  assert.equal(count, 1);
+  assert.equal(badgeOf(window).length, 1);
+});
+
+test('extract reports a badged row without drag attributes', () => {
+  const window = openPlain();
+  window.eval(script('render', { logo: LOGO, prices: { 1336490: { text: '12,34€', inStock: true } } }));
+  const { badged } = window.eval(script('extract'));
+  assert.deepEqual(JSON.parse(JSON.stringify(badged)), [1336490]);
+});
+
+test('a row is not counted twice for its image, title and price links', () => {
+  const { rows } = openPlain().eval(script('extract'));
+  assert.equal(rows.length, 1);
+});
