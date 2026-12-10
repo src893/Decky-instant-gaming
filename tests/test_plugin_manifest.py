@@ -35,3 +35,11 @@ def test_every_manifest_declares_the_same_version() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
     assert lock["version"] == lock["packages"][""]["version"] == package
     assert project["version"] == package
+
+
+def test_package_names_its_repository_for_update_checkers() -> None:
+    manifest = _load("package.json")
+    slug = "src893/Decky-instant-gaming"
+    assert manifest["repository"]["url"] == f"git+https://github.com/{slug}.git"
+    assert manifest["homepage"].startswith(f"https://github.com/{slug}")
+    assert manifest["bugs"]["url"] == f"https://github.com/{slug}/issues"

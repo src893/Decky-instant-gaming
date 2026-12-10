@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- The `package.json` shipped in the plugin zip now names its repository (`repository`, `homepage`, `bugs`), so catalogues and update checkers such as DeckyHub can match an installed copy to `src893/Decky-instant-gaming`, verify it and offer updates.
+
 ## [1.2.2] - 2026-12-08
 
 ### Fixed
