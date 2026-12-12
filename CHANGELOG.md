@@ -5,8 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Fixed
-- The `package.json` shipped in the plugin zip now names its repository (`repository`, `homepage`, `bugs`), so catalogues and update checkers such as DeckyHub can match an installed copy to `src893/Decky-instant-gaming`, verify it and offer updates.
+### Added
+- English names of wishlist games are fetched in batches of up to 50 through the Steam store browse service, once per scan, instead of one `appdetails` request per unmatched title (1.5 s each). A failing batch is logged (`names: batch failed`) and the per-game lookup remains the fallback; both share one request cadence and one circuit breaker.
 
 ## [1.2.2] - 2026-12-08
 

@@ -35,7 +35,7 @@ class FacadeBuilder:
         cef = CefClient(LazySession(self._cef_session), CEF_URL)
         page = self._page(cef)
         workers = WorkerFactory(page, settings, quotes, bus)
-        watcher, scanner = workers.build(factory.build())
+        watcher, scanner = workers.build(factory.build(), factory.warmer)
         return PluginFacade(
             settings=settings,
             watcher=watcher,

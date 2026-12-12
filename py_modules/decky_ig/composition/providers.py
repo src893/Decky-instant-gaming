@@ -1,8 +1,7 @@
 import aiohttp
 
-from decky_ig.application.caching_names import CachingNameResolver
 from decky_ig.application.caching_provider import CachingProvider
-from decky_ig.application.resilient import ResilientNames, ResilientProvider
+from decky_ig.application.resilient import ResilientProvider
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.composition.config import (
     BREAKER_COOLDOWN,
@@ -10,8 +9,8 @@ from decky_ig.composition.config import (
     CATALOG_MAX_AGE,
     HTTP_TIMEOUT,
     REQUEST_INTERVAL,
-    STEAM_INTERVAL,
 )
+from decky_ig.composition.names import build_name_services
 from decky_ig.domain.circuit_breaker import CircuitBreaker
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.ports import EventPublisher, PriceProvider
@@ -25,9 +24,7 @@ from decky_ig.infrastructure.instant_gaming.sitemap import SitemapReader
 from decky_ig.infrastructure.instant_gaming.slugs import CATALOG_FORMAT
 from decky_ig.infrastructure.sqlite.catalog_store import SqliteCatalogStore
 from decky_ig.infrastructure.sqlite.database import Database
-from decky_ig.infrastructure.sqlite.name_store import SqliteNameStore
 from decky_ig.infrastructure.sqlite.quote_store import SqliteQuoteStore
-from decky_ig.infrastructure.steam.app_names import SteamAppNames
 from decky_ig.infrastructure.tls import build_context
 
 
@@ -52,6 +49,8 @@ class ProviderFactory:
         self._http = LazySession(self._session)
         limiter = RateLimiter(REQUEST_INTERVAL)
         self.fetcher = HttpFetcher(self._http, limiter, RobotsPolicy(self._agent))
+        self._services = build_name_services(self._http, database)
+        self.warmer = self._services.warmer
 
     def _session(self) -> aiohttp.ClientSession:
         connector = aiohttp.TCPConnector(ssl=build_context())
@@ -65,12 +64,6 @@ class ProviderFactory:
         store = SqliteCatalogStore(self._database, CATALOG_FORMAT)
         reader = SitemapReader(self.fetcher)
         catalog = SitemapCatalog(reader, store, CATALOG_MAX_AGE, events=self._events)
-        site = InstantGamingProvider(catalog, self.fetcher, names=self._names())
+        site = InstantGamingProvider(catalog, self.fetcher, names=self._services.names)
         inner = ResilientProvider(site, _breaker())
         return CachingProvider(inner, self._quotes, self._settings.ttl)
-
-    def _names(self) -> CachingNameResolver:
-        steam = SteamAppNames(self._http, RateLimiter(STEAM_INTERVAL))
-        return CachingNameResolver(
-            ResilientNames(steam, _breaker()), SqliteNameStore(self._database)
-        )

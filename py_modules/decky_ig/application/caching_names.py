@@ -28,6 +28,13 @@ class CachingNameResolver(ReadThroughCache[int, str | None, NameEntry]):
     async def english_name(self, app_id: int) -> str | None:
         return await self.get(app_id)
 
+    async def has_fresh(self, app_id: int) -> bool:
+        entry = await self._recall(app_id)
+        return entry is not None and self._is_fresh(entry)
+
+    async def remember_name(self, app_id: int, name: str | None) -> None:
+        await self._remember(app_id, self._wrap(name, self._clock()))
+
     def _read(self, key: int) -> NameEntry | None:
         return self._store.get(key)
 

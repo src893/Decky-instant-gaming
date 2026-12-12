@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -21,6 +22,14 @@ class PriceProvider(Protocol):
 
 class NameResolver(Protocol):
     async def english_name(self, app_id: int) -> str | None: ...
+
+
+class BatchNameSource(Protocol):
+    async def english_names(self, app_ids: Sequence[int]) -> dict[int, str | None]: ...
+
+
+class NameWarmer(Protocol):
+    async def prefetch(self, app_ids: Sequence[int]) -> None: ...
 
 
 class NameStore(Protocol):

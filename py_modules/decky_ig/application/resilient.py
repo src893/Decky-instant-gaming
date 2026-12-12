@@ -1,10 +1,10 @@
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import TypeVar
 
 from decky_ig.domain.circuit_breaker import CircuitBreaker
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.models import GameRef, PriceQuote
-from decky_ig.domain.ports import NameResolver, PriceProvider
+from decky_ig.domain.ports import BatchNameSource, NameResolver, PriceProvider
 
 T = TypeVar("T")
 
@@ -48,3 +48,14 @@ class ResilientNames:
 
     async def english_name(self, app_id: int) -> str | None:
         return await self._guard.call(lambda: self._inner.english_name(app_id))
+
+
+class ResilientBatchNames:
+    """Decorator: the batch name source shares the breaker of the single one."""
+
+    def __init__(self, inner: BatchNameSource, breaker: CircuitBreaker) -> None:
+        self._inner = inner
+        self._guard = BreakerGuard(breaker)
+
+    async def english_names(self, app_ids: Sequence[int]) -> dict[int, str | None]:
+        return await self._guard.call(lambda: self._inner.english_names(app_ids))
