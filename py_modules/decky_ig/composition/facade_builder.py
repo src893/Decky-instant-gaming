@@ -4,6 +4,7 @@ from decky_ig.application.event_bus import EventBus
 from decky_ig.application.facade import PluginFacade
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.composition.config import CEF_TIMEOUT, CEF_URL, QUOTE_FORMAT
+from decky_ig.composition.market import build_market_resolver
 from decky_ig.composition.providers import ProviderFactory
 from decky_ig.composition.workers import WorkerFactory
 from decky_ig.infrastructure.cef.client import CefClient
@@ -28,12 +29,12 @@ class FacadeBuilder:
         database = Database(paths.database)
         store = JsonSettingsStore(paths.settings_file, paths.legacy_settings_file)
         settings = SettingsService(store)
-        quotes = SqliteQuoteStore(database, QUOTE_FORMAT)
-        quotes.prepare()
+        quotes = self._quotes(database)
         bus = EventBus()
         factory = ProviderFactory(database, settings, quotes, bus, self._version)
         cef = CefClient(LazySession(self._cef_session), CEF_URL)
-        page = self._page(cef)
+        scripts = ScriptLibrary(paths.scripts_dir)
+        page = WishlistPage(cef, scripts, load_logo_data_uri(paths.logo_file))
         workers = WorkerFactory(page, settings, quotes, bus)
         watcher, scanner = workers.build(factory.build(), factory.warmer)
         return PluginFacade(
@@ -43,13 +44,16 @@ class FacadeBuilder:
             events=bus,
             gateway=page,
             log=PluginLog(paths.log_file),
+            market=build_market_resolver(cef, scripts, factory.http),
             closers=(factory.fetcher.close, cef.close),
         )
 
     @staticmethod
+    def _quotes(database: Database) -> SqliteQuoteStore:
+        quotes = SqliteQuoteStore(database, QUOTE_FORMAT)
+        quotes.prepare()
+        return quotes
+
+    @staticmethod
     def _cef_session() -> aiohttp.ClientSession:
         return aiohttp.ClientSession(timeout=CEF_TIMEOUT)
-
-    def _page(self, cef: CefClient) -> WishlistPage:
-        scripts = ScriptLibrary(self._paths.scripts_dir)
-        return WishlistPage(cef, scripts, load_logo_data_uri(self._paths.logo_file))

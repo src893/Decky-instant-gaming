@@ -46,10 +46,10 @@ class ProviderFactory:
         self._quotes = quotes
         self._events = events
         self._agent = user_agent(version)
-        self._http = LazySession(self._session)
+        self.http = LazySession(self._session)
         limiter = RateLimiter(REQUEST_INTERVAL)
-        self.fetcher = HttpFetcher(self._http, limiter, RobotsPolicy(self._agent))
-        self._services = build_name_services(self._http, database)
+        self.fetcher = HttpFetcher(self.http, limiter, RobotsPolicy(self._agent))
+        self._services = build_name_services(self.http, database)
         self.warmer = self._services.warmer
 
     def _session(self) -> aiohttp.ClientSession:

@@ -7,7 +7,12 @@ from decky_ig.application.scanner import ScanPayload, WishlistScanner
 from decky_ig.application.settings_service import SettingsPayload, SettingsService
 from decky_ig.application.watcher import WishlistWatcher
 from decky_ig.domain.events import CacheCleared
-from decky_ig.domain.ports import EventPublisher, LayoutInspector, LogControl
+from decky_ig.domain.ports import (
+    EventPublisher,
+    LayoutInspector,
+    LogControl,
+    MarketReader,
+)
 
 LOG = logging.getLogger(__name__)
 
@@ -22,6 +27,7 @@ class PluginFacade:
     events: EventPublisher
     gateway: LayoutInspector
     log: LogControl
+    market: MarketReader
     closers: tuple[Callable[[], Awaitable[None]], ...]
 
     def start(self) -> None:
@@ -41,6 +47,7 @@ class PluginFacade:
         self.events.publish(CacheCleared())
 
     async def scan_wishlist(self) -> ScanPayload:
+        await self.market.current()
         return (await self.scanner.scan()).as_payload()
 
     async def dump_price_block(self) -> int:

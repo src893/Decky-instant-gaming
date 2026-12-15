@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - English names of wishlist games are fetched in batches of up to 50 through the Steam store browse service, once per scan, instead of one `appdetails` request per unmatched title (1.5 s each). A failing batch is logged (`names: batch failed`) and the per-game lookup remains the fallback; both share one request cadence and one circuit breaker.
+- The plugin reads the player's Steam country and interface language (one same-origin `/account/` request from the store page; only those two values are kept) and works out the currency: a table of measured countries first, then a one-off Steam `appdetails` probe for the others, dollars when Instant Gaming does not support the currency. The result is logged once (`market: Market(language=…, country=…, currency=…)`) and refreshed every ten minutes; it changes no displayed price yet.
 
 ## [1.2.2] - 2026-12-08
 

@@ -6,7 +6,8 @@ from decky_ig.application.polling import PollingLoop
 from decky_ig.application.scanner import ScanReport, WishlistScanner
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.application.watcher import WishlistWatcher
-from decky_ig.domain.ports import LayoutInspector, LogControl
+from decky_ig.domain.market import DEFAULT_MARKET, Market
+from decky_ig.domain.ports import LayoutInspector, LogControl, MarketReader
 from decky_ig.domain.settings import Settings
 
 
@@ -47,6 +48,11 @@ class FakeLayout:
         return "<div>layout</div>"
 
 
+class FakeMarket:
+    async def current(self) -> Market:
+        return DEFAULT_MARKET
+
+
 class FakeLog:
     def reset(self) -> None:
         return None
@@ -71,6 +77,7 @@ def _facade(journal: Journal) -> PluginFacade:
         FakeEvents(journal),
         cast(LayoutInspector, FakeLayout()),
         cast(LogControl, FakeLog()),
+        cast(MarketReader, FakeMarket()),
         (close, close),
     )
 

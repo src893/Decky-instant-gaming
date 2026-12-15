@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
+from decky_ig.domain.market import Market, SteamLocale
 from decky_ig.domain.models import (
     CacheEntry,
     CatalogEntry,
@@ -30,6 +31,18 @@ class BatchNameSource(Protocol):
 
 class NameWarmer(Protocol):
     async def prefetch(self, app_ids: Sequence[int]) -> None: ...
+
+
+class MarketSource(Protocol):
+    async def read(self) -> SteamLocale | None: ...
+
+
+class CountryCurrencies(Protocol):
+    async def currency_of(self, country: str) -> str | None: ...
+
+
+class MarketReader(Protocol):
+    async def current(self) -> Market: ...
 
 
 class NameStore(Protocol):
