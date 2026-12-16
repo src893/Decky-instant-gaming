@@ -20,7 +20,11 @@ class CefTab:
 
 
 def _request(expression: str) -> dict[str, Any]:
-    params = {"expression": expression, "returnByValue": True}
+    params = {
+        "expression": expression,
+        "returnByValue": True,
+        "awaitPromise": True,
+    }
     return {"id": REQUEST_ID, "method": "Runtime.evaluate", "params": params}
 
 

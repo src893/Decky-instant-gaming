@@ -52,6 +52,7 @@ def test_client_skips_unrelated_messages_and_returns_the_value() -> None:
     client, socket = _client({}, replies)
     assert asyncio.run(client.evaluate(WISHLIST, "1+1")) == 42
     assert socket.sent[0]["params"]["expression"] == "1+1"
+    assert socket.sent[0]["params"]["awaitPromise"] is True
 
 
 def test_client_raises_when_the_script_throws() -> None:
