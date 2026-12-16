@@ -52,6 +52,7 @@ class MarketResolver:
         self._currencies = currencies
         self._clock = clock
         self._market = DEFAULT_MARKET
+        self._read = False
         self._expires = NEVER
 
     async def current(self) -> Market:
@@ -60,9 +61,11 @@ class MarketResolver:
             return self._market
         found = await self._discover()
         self._expires = now + (MARKET_TTL if found else RETRY_DELAY)
-        if found is not None and found != self._market:
+        if found is None:
+            LOG.info("market: not readable, keeping %s", self._market)
+        elif not self._read or found != self._market:
             LOG.info("market: %s", found)
-            self._market = found
+            self._market, self._read = found, True
         return self._market
 
     async def _discover(self) -> Market | None:

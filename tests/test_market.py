@@ -208,3 +208,20 @@ def test_probe_reads_the_currency_and_memoises_it() -> None:
 )
 def test_probe_ignores_malformed_answers(body: object) -> None:
     assert _run(_probe(body)[0].currency_of("NZ")) is None
+
+
+def test_resolver_logs_the_first_read_even_when_it_equals_the_default(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO")
+    resolver = _resolver(Source(SteamLocale("FR", "french")), "EUR", FakeClock())
+    assert _run(resolver.current()) == DEFAULT_MARKET
+    assert "market: Market(language='fr', country='FR', currency='EUR')" in caplog.text
+
+
+def test_resolver_logs_when_the_market_cannot_be_read(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO")
+    _run(_resolver(Source(None), "EUR", FakeClock()).current())
+    assert "market: not readable" in caplog.text
