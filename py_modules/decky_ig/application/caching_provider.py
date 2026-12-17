@@ -1,13 +1,15 @@
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta
 
 from decky_ig.application.read_through import ReadThroughCache
 from decky_ig.domain.clock import utc_now
-from decky_ig.domain.models import CacheEntry, GameRef, PriceQuote
-from decky_ig.domain.ports import PriceProvider, QuoteStore
+from decky_ig.domain.market import DEFAULT_MARKET
+from decky_ig.domain.models import CacheEntry, GameRef, PricedGame, PriceQuote
+from decky_ig.domain.ports import MarketReader, PriceProvider, QuoteStore
 
 
-class CachingProvider(ReadThroughCache[GameRef, PriceQuote | None, CacheEntry]):
+class CachingProvider(ReadThroughCache[PricedGame, PriceQuote | None, CacheEntry]):
     """Decorator: serves fresh quotes from the store, tolerating a failing store."""
 
     label = "quote cache"
@@ -18,23 +20,30 @@ class CachingProvider(ReadThroughCache[GameRef, PriceQuote | None, CacheEntry]):
         store: QuoteStore,
         ttl: Callable[[], timedelta],
         clock: Callable[[], datetime] = utc_now,
+        market: MarketReader | None = None,
     ) -> None:
         super().__init__(clock)
         self._inner = inner
         self._store = store
         self._ttl = ttl
+        self._market = market
 
     async def find(self, game: GameRef) -> PriceQuote | None:
-        return await self.get(game)
+        return await self.get(PricedGame(game, await self._currency()))
 
-    def _read(self, key: GameRef) -> CacheEntry | None:
-        return self._store.get(key.app_id)
+    async def _currency(self) -> str:
+        if self._market is None:
+            return DEFAULT_MARKET.currency
+        return (await self._market.current()).currency
 
-    def _write(self, key: GameRef, entry: CacheEntry) -> None:
-        self._store.put(key.app_id, entry)
+    def _read(self, key: PricedGame) -> CacheEntry | None:
+        return self._store.get(key.game.app_id, key.currency)
 
-    async def _load(self, key: GameRef) -> PriceQuote | None:
-        return await self._inner.find(key)
+    def _write(self, key: PricedGame, entry: CacheEntry) -> None:
+        self._store.put(key.game.app_id, replace(entry, market=key.currency))
+
+    async def _load(self, key: PricedGame) -> PriceQuote | None:
+        return await self._inner.find(key.game)
 
     def _wrap(self, value: PriceQuote | None, stamp: datetime) -> CacheEntry:
         return CacheEntry(value, stamp)

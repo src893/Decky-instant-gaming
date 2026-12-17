@@ -23,7 +23,9 @@ def test_money_rejects_negative_amounts() -> None:
 
 def test_money_formats_known_and_unknown_currencies() -> None:
     assert Money(1999).format() == "19,99€"
-    assert Money(5, "USD").format() == "0,05 USD"
+    assert Money(5, "USD").format() == "$0.05"
+    assert Money(1234, "GBP").format() == "£12.34"
+    assert Money(1234, "PLN").format() == "12,34 PLN"
 
 
 @given(st.integers(min_value=0, max_value=10_000_000))

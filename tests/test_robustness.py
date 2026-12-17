@@ -119,7 +119,7 @@ def test_polling_logs_a_failure_streak_only_once(
 
 
 class BrokenStore:
-    def get(self, _app_id: int) -> CacheEntry | None:
+    def get(self, _app_id: int, _market: str = "EUR") -> CacheEntry | None:
         raise StorageError
 
     def put(self, _app_id: int, _entry: CacheEntry) -> None:

@@ -32,21 +32,25 @@ class FacadeBuilder:
         quotes = self._quotes(database)
         bus = EventBus()
         factory = ProviderFactory(database, settings, quotes, bus, self._version)
+        return self._wire(settings, quotes, bus, factory)
+
+    def _wire(
+        self,
+        settings: SettingsService,
+        quotes: SqliteQuoteStore,
+        bus: EventBus,
+        factory: ProviderFactory,
+    ) -> PluginFacade:
+        paths = self._paths
         cef = CefClient(LazySession(self._cef_session), CEF_URL)
         scripts = ScriptLibrary(paths.scripts_dir)
+        market = build_market_resolver(cef, scripts, factory.http)
         page = WishlistPage(cef, scripts, load_logo_data_uri(paths.logo_file))
         workers = WorkerFactory(page, settings, quotes, bus)
-        watcher, scanner = workers.build(factory.build(), factory.warmer)
-        return PluginFacade(
-            settings=settings,
-            watcher=watcher,
-            scanner=scanner,
-            events=bus,
-            gateway=page,
-            log=PluginLog(paths.log_file),
-            market=build_market_resolver(cef, scripts, factory.http),
-            closers=(factory.fetcher.close, cef.close),
-        )
+        watcher, scanner = workers.build(factory.build(market), factory.warmer)
+        closers = (factory.fetcher.close, cef.close)
+        log = PluginLog(paths.log_file)
+        return PluginFacade(settings, watcher, scanner, bus, page, log, market, closers)
 
     @staticmethod
     def _quotes(database: Database) -> SqliteQuoteStore:

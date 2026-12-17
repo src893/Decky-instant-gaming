@@ -1,7 +1,8 @@
 import logging
 
+from decky_ig.domain.market import DEFAULT_MARKET
 from decky_ig.domain.models import GameRef, PriceQuote
-from decky_ig.domain.ports import NameResolver
+from decky_ig.domain.ports import MarketReader, NameResolver
 from decky_ig.domain.title import bridge_key, candidate_keys
 from decky_ig.infrastructure.instant_gaming.contracts import (
     ProductCatalog,
@@ -58,7 +59,9 @@ class InstantGamingProvider:
         fetcher: TextSource,
         builder: QuoteBuilder | None = None,
         names: NameResolver | None = None,
+        market: MarketReader | None = None,
     ) -> None:
+        self._market = market
         self._lookup = CatalogLookup(catalog, names)
         self._fetcher = fetcher
         self._builder = builder or default_quote_builder()
@@ -67,4 +70,10 @@ class InstantGamingProvider:
         url = await self._lookup.url_for(game)
         if url is None:
             return None
-        return self._builder.build(url, await self._fetcher.get_text(url) or "")
+        html = await self._fetcher.get_text(url) or ""
+        return self._builder.build(url, html, await self._currency())
+
+    async def _currency(self) -> str:
+        if self._market is None:
+            return DEFAULT_MARKET.currency
+        return (await self._market.current()).currency

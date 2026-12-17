@@ -8,7 +8,7 @@ from pathlib import Path
 
 DOMAIN = Path(__file__).resolve().parents[1] / "py_modules" / "decky_ig" / "domain"
 STDLIB_ONLY = {"decky_ig", "dataclasses", "datetime", "enum", "typing", "re"}
-STDLIB_ONLY |= {"collections", "itertools", "unicodedata", "functools"}
+STDLIB_ONLY |= {"collections", "itertools", "unicodedata", "functools", "decimal"}
 
 
 def _imported_roots(path: Path) -> set[str]:

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from decky_ig.domain.money import Money
+from decky_ig.domain.money import DEFAULT_CURRENCY, Money
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,9 +18,18 @@ class PriceQuote:
 
 
 @dataclass(frozen=True, slots=True)
+class PricedGame:
+    """A game and the currency its price is wanted in: what a quote is cached by."""
+
+    game: GameRef
+    currency: str
+
+
+@dataclass(frozen=True, slots=True)
 class CacheEntry:
     quote: PriceQuote | None
     fetched_at: datetime
+    market: str = DEFAULT_CURRENCY  # currency the price was asked in
 
 
 @dataclass(frozen=True, slots=True)

@@ -13,7 +13,7 @@ from decky_ig.composition.config import (
 from decky_ig.composition.names import build_name_services
 from decky_ig.domain.circuit_breaker import CircuitBreaker
 from decky_ig.domain.clock import utc_now
-from decky_ig.domain.ports import EventPublisher, PriceProvider
+from decky_ig.domain.ports import EventPublisher, MarketReader, PriceProvider
 from decky_ig.infrastructure.http_session import LazySession
 from decky_ig.infrastructure.instant_gaming.catalog import SitemapCatalog
 from decky_ig.infrastructure.instant_gaming.fetcher import HttpFetcher, user_agent
@@ -60,10 +60,13 @@ class ProviderFactory:
             timeout=HTTP_TIMEOUT,
         )
 
-    def build(self) -> PriceProvider:
+    def build(self, market: MarketReader) -> PriceProvider:
         store = SqliteCatalogStore(self._database, CATALOG_FORMAT)
         reader = SitemapReader(self.fetcher)
         catalog = SitemapCatalog(reader, store, CATALOG_MAX_AGE, events=self._events)
-        site = InstantGamingProvider(catalog, self.fetcher, names=self._services.names)
+        site = InstantGamingProvider(
+            catalog, self.fetcher, names=self._services.names, market=market
+        )
         inner = ResilientProvider(site, _breaker())
-        return CachingProvider(inner, self._quotes, self._settings.ttl)
+        ttl = self._settings.ttl
+        return CachingProvider(inner, self._quotes, ttl, market=market)

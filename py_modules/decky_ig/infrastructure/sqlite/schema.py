@@ -48,4 +48,24 @@ ALTER TABLE price_quotes ADD COLUMN currency TEXT NOT NULL DEFAULT 'EUR';
 PRAGMA user_version = 3;
 """
 
-MIGRATIONS = (FIRST, APP_NAMES, QUOTE_CURRENCY)
+QUOTE_MARKET = """
+ALTER TABLE price_quotes RENAME TO price_quotes_old;
+CREATE TABLE price_quotes (
+    app_id INTEGER NOT NULL,
+    market TEXT NOT NULL,
+    url TEXT,
+    price_cents INTEGER,
+    currency TEXT NOT NULL,
+    in_stock INTEGER NOT NULL,
+    fetched_at TEXT NOT NULL,
+    PRIMARY KEY (app_id, market)
+);
+INSERT INTO price_quotes
+    (app_id, market, url, price_cents, currency, in_stock, fetched_at)
+    SELECT app_id, 'EUR', url, price_cents, currency, in_stock, fetched_at
+    FROM price_quotes_old;
+DROP TABLE price_quotes_old;
+PRAGMA user_version = 4;
+"""
+
+MIGRATIONS = (FIRST, APP_NAMES, QUOTE_CURRENCY, QUOTE_MARKET)
