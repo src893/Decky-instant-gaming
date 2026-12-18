@@ -69,11 +69,11 @@ class SteamLocale:
 @dataclass(frozen=True, slots=True)
 class Market:
     language: str
-    country: str
+    country: str | None
     currency: str
 
 
-DEFAULT_MARKET = Market("fr", "FR", "EUR")
+DEFAULT_MARKET = Market(FALLBACK_LANGUAGE, None, FALLBACK_CURRENCY
 
 
 def site_language(steam_language: str) -> str:

@@ -1,6 +1,6 @@
 import logging
 
-from decky_ig.domain.market import DEFAULT_MARKET
+from decky_ig.domain.market import DEFAULT_MARKET, Market
 from decky_ig.domain.models import GameRef, PriceQuote
 from decky_ig.domain.ports import MarketReader, NameResolver
 from decky_ig.domain.title import bridge_key, candidate_keys
@@ -12,6 +12,7 @@ from decky_ig.infrastructure.instant_gaming.extraction.quote_builder import (
     QuoteBuilder,
     default_quote_builder,
 )
+from decky_ig.infrastructure.instant_gaming.locale import localize
 
 LOG = logging.getLogger(__name__)
 NEAR_LOG_LIMIT = 4
@@ -70,10 +71,9 @@ class InstantGamingProvider:
         url = await self._lookup.url_for(game)
         if url is None:
             return None
-        html = await self._fetcher.get_text(url) or ""
-        return self._builder.build(url, html, await self._currency())
+        market = await self._current()
+        html = await self._fetcher.get_text(localize(url, market.language)) or ""
+        return self._builder.build(url, html, market.currency)
 
-    async def _currency(self) -> str:
-        if self._market is None:
-            return DEFAULT_MARKET.currency
-        return (await self._market.current()).currency
+    async def _current(self) -> Market:
+        return DEFAULT_MARKET if self._market is None else await self._market.current()

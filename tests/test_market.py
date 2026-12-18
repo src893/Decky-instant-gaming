@@ -214,9 +214,9 @@ def test_resolver_logs_the_first_read_even_when_it_equals_the_default(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level("INFO")
-    resolver = _resolver(Source(SteamLocale("FR", "french")), "EUR", FakeClock())
-    assert _run(resolver.current()) == DEFAULT_MARKET
-    assert "market: Market(language='fr', country='FR', currency='EUR')" in caplog.text
+    resolver = _resolver(Source(SteamLocale("FR", "english")), "EUR", FakeClock())
+    assert _run(resolver.current()) == Market("en", "FR", "EUR")
+    assert "market: Market(language='en', country='FR', currency='EUR')" in caplog.text
 
 
 def test_resolver_logs_when_the_market_cannot_be_read(
@@ -225,3 +225,7 @@ def test_resolver_logs_when_the_market_cannot_be_read(
     caplog.set_level("INFO")
     _run(_resolver(Source(None), "EUR", FakeClock()).current())
     assert "market: not readable" in caplog.text
+
+
+def test_the_fallback_market_claims_no_country() -> None:
+    assert Market("en", None, "EUR") == DEFAULT_MARKET
