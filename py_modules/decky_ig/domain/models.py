@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from decky_ig.domain.money import DEFAULT_CURRENCY, Money
+from decky_ig.domain.money import Money
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,7 +29,7 @@ class PricedGame:
 class CacheEntry:
     quote: PriceQuote | None
     fetched_at: datetime
-    market: str = DEFAULT_CURRENCY  # currency the price was asked in
+    market: str  # currency the price was asked in
 
 
 @dataclass(frozen=True, slots=True)

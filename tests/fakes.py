@@ -4,6 +4,7 @@ from decky_ig.application.price_board import PriceBoard
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.errors import ProviderUnavailableError
+from decky_ig.domain.market import Market
 from decky_ig.domain.models import GameRef, PriceQuote
 from decky_ig.domain.money import Money
 
@@ -21,7 +22,7 @@ class FakeProvider:
         self.calls.append(game.app_id)
         if self.fail:
             raise ProviderUnavailableError
-        return PriceQuote("https://example.test", Money(game.app_id * 100))
+        return PriceQuote("https://example.test", Money(game.app_id * 100, "EUR"))
 
 
 class FakeGateway:
@@ -67,3 +68,14 @@ class FakeClock:
 
     def advance(self, delta: timedelta) -> None:
         self.now += delta
+
+
+class FixedMarket:
+    """A market reader that always answers the same market."""
+
+    def __init__(self, currency: str = "EUR", language: str = "fr") -> None:
+        self.currency = currency
+        self.language = language
+
+    async def current(self) -> Market:
+        return Market(self.language, "FR", self.currency)

@@ -88,7 +88,7 @@ def test_an_unreadable_date_is_a_cache_miss(tmp_path: Path) -> None:
         connection.execute(QUOTES)
         connection.execute("INSERT INTO price_quotes VALUES (9, 'u', 1, 1, 'garbage')")
         connection.commit()
-    assert store.get(9) is None
+    assert store.get(9, "EUR") is None
 
 
 def test_name_store_round_trip_and_bad_date(tmp_path: Path) -> None:

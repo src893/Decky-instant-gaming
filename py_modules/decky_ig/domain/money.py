@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
 CENTS_PER_UNIT = 100
-DEFAULT_CURRENCY = "EUR"
 SYMBOLS = {"EUR": "€"}
 # Currencies written like "$12.34"; every other one is "12,34 CODE" (or "12,34€").
 PREFIX_SYMBOLS = {"USD": "$", "GBP": "£", "CAD": "C$", "AUD": "A$", "BRL": "R$"}
@@ -12,7 +11,7 @@ class Money:
     """An amount in the smallest unit of a currency; never negative."""
 
     cents: int
-    currency: str = DEFAULT_CURRENCY
+    currency: str
 
     def __post_init__(self) -> None:
         if self.cents < 0:

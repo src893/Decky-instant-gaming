@@ -30,7 +30,7 @@ class ReadThroughCache(ABC, Generic[K, V, E]):
         if entry is not None and self._is_fresh(entry):
             return self._value_of(entry)
         value = await self._load(key)
-        await self._remember(key, self._wrap(value, self._clock()))
+        await self._remember(key, self._wrap(key, value, self._clock()))
         return value
 
     async def _recall(self, key: K) -> E | None:
@@ -56,7 +56,7 @@ class ReadThroughCache(ABC, Generic[K, V, E]):
     async def _load(self, key: K) -> V: ...
 
     @abstractmethod
-    def _wrap(self, value: V, stamp: datetime) -> E: ...
+    def _wrap(self, key: K, value: V, stamp: datetime) -> E: ...
 
     @abstractmethod
     def _value_of(self, entry: E) -> V: ...

@@ -2,7 +2,7 @@ import { callable } from "@decky/api";
 import type { ScanReport } from "../domain/scan";
 import type { Settings } from "../domain/settings";
 
-export interface Backend {
+interface Backend {
   getSettings(): Promise<Settings>;
   updateSettings(changes: Partial<Settings>): Promise<Settings>;
   clearCache(): Promise<void>;

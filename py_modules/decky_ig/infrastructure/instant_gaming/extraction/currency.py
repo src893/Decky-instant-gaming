@@ -3,9 +3,10 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from decky_ig.domain.currency import convert
-from decky_ig.domain.money import DEFAULT_CURRENCY, Money
+from decky_ig.domain.money import Money
 
 PAGE_CURRENCY = re.compile(r'itemprop="priceCurrency"\s+content="([A-Z]{3})"')
+ASSUMED_CURRENCY = "EUR"  # Instant Gaming prices (and rates) are euro-based
 RATES_MARKER = "window.currencies = "
 DECODER = json.JSONDecoder()
 
@@ -13,7 +14,7 @@ DECODER = json.JSONDecoder()
 def page_currency(html: str) -> str:
     """The currency the page prices in (Instant Gaming picks it from the IP)."""
     match = PAGE_CURRENCY.search(html)
-    return match.group(1) if match else DEFAULT_CURRENCY
+    return match.group(1) if match else ASSUMED_CURRENCY
 
 
 def _rate(entry: object) -> Decimal | None:

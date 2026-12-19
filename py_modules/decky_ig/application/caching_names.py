@@ -33,7 +33,7 @@ class CachingNameResolver(ReadThroughCache[int, str | None, NameEntry]):
         return entry is not None and self._is_fresh(entry)
 
     async def remember_name(self, app_id: int, name: str | None) -> None:
-        await self._remember(app_id, self._wrap(name, self._clock()))
+        await self._remember(app_id, self._wrap(app_id, name, self._clock()))
 
     def _read(self, key: int) -> NameEntry | None:
         return self._store.get(key)
@@ -44,7 +44,7 @@ class CachingNameResolver(ReadThroughCache[int, str | None, NameEntry]):
     async def _load(self, key: int) -> str | None:
         return await self._inner.english_name(key)
 
-    def _wrap(self, value: str | None, stamp: datetime) -> NameEntry:
+    def _wrap(self, _key: int, value: str | None, stamp: datetime) -> NameEntry:
         return NameEntry(value, stamp)
 
     def _value_of(self, entry: NameEntry) -> str | None:

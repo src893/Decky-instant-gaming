@@ -15,7 +15,7 @@ SITE_LANGUAGES = {
     "dutch": "nl",
     "polish": "pl",
 }
-FALLBACK_LANGUAGE = "en"
+DEFAULT_LANGUAGE = "en"
 SUPPORTED_CURRENCIES = frozenset(
     {
         "EUR",
@@ -34,7 +34,7 @@ SUPPORTED_CURRENCIES = frozenset(
         "AED",
     }
 )
-FALLBACK_CURRENCY = "USD"
+DEFAULT_CURRENCY = "USD"
 # Currency Steam prices a country in. The first block was measured on a Steam
 # Deck (store browse service); the euro block is every euro-zone member.
 COUNTRY_CURRENCIES = {
@@ -73,13 +73,13 @@ class Market:
     currency: str
 
 
-DEFAULT_MARKET = Market(FALLBACK_LANGUAGE, None, FALLBACK_CURRENCY
+DEFAULT_MARKET = Market(DEFAULT_LANGUAGE, None, DEFAULT_CURRENCY)
 
 
 def site_language(steam_language: str) -> str:
-    return SITE_LANGUAGES.get(steam_language.lower(), FALLBACK_LANGUAGE)
+    return SITE_LANGUAGES.get(steam_language.lower(), DEFAULT_LANGUAGE)
 
 
 def effective_currency(code: str | None) -> str:
     """The currency to show: the player's own, or dollars if the site lacks it."""
-    return code if code in SUPPORTED_CURRENCIES else FALLBACK_CURRENCY
+    return code if code in SUPPORTED_CURRENCIES else DEFAULT_CURRENCY

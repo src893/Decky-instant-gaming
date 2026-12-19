@@ -1,6 +1,7 @@
 import asyncio
 
 import pytest
+from tests.fakes import FixedMarket
 
 from decky_ig.domain.models import GameRef, PriceQuote
 from decky_ig.domain.title import bridge_key, candidate_keys
@@ -33,7 +34,7 @@ class FakePage:
 
 
 def _find(html: str) -> PriceQuote | None:
-    provider = InstantGamingProvider(FakeCatalog(), FakePage(html))
+    provider = InstantGamingProvider(FakeCatalog(), FakePage(html), FixedMarket())
     return asyncio.run(provider.find(GameRef(1, "Some Game")))
 
 

@@ -69,6 +69,6 @@ def test_builder_reports_to_its_observer_instead_of_logging() -> None:
     observer = RecordingObserver()
     stock = StockChain([ZeroPriceDetector()])
     builder = QuoteBuilder(PriceChain([FIRST]), stock, observer)
-    assert builder.build("u1", "a=5") is not None
-    assert builder.build("u2", "nothing") is None
+    assert builder.build("u1", "a=5", "EUR") is not None
+    assert builder.build("u2", "nothing", "EUR") is None
     assert observer.events == ["matched:500:500", "missing:u2"]

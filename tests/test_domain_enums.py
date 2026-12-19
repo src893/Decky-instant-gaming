@@ -74,13 +74,13 @@ def test_availability_follows_the_page_signals() -> None:
 
 def test_quote_builder_trusts_the_stock_label_over_the_price() -> None:
     html = f'itemprop="price" content="12.50" {ALERT}'
-    quote = default_quote_builder().build("u", html)
+    quote = default_quote_builder().build("u", html, "EUR")
     assert quote is not None
     assert (quote.price.cents, quote.in_stock) == (1250, False)
 
 
 def test_quote_builder_without_price_or_label_gives_nothing() -> None:
-    assert default_quote_builder().build("u", "<html></html>") is None
+    assert default_quote_builder().build("u", "<html></html>", "EUR") is None
 
 
 def test_script_library_wraps_shared_code_and_body(tmp_path: Path) -> None:

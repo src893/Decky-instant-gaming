@@ -23,4 +23,4 @@ def test_normalize(title: str, key: str) -> None:
     ("cents", "text"), [(1499, "14,99€"), (1099, "10,99€"), (5, "0,05€")]
 )
 def test_format_price(cents: int, text: str) -> None:
-    assert Money(cents).format() == text
+    assert Money(cents, "EUR").format() == text

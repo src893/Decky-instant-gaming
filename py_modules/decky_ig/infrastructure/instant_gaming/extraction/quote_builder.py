@@ -1,5 +1,4 @@
 from decky_ig.domain.models import PriceQuote
-from decky_ig.domain.money import DEFAULT_CURRENCY
 from decky_ig.infrastructure.instant_gaming.extraction.currency import PageConverter
 from decky_ig.infrastructure.instant_gaming.extraction.diagnostics import (
     LoggingQuoteObserver,
@@ -30,9 +29,7 @@ class QuoteBuilder:
         self._observer = observer
         self._converter = converter or PageConverter()
 
-    def build(
-        self, url: str, html: str, currency: str = DEFAULT_CURRENCY
-    ) -> PriceQuote | None:
+    def build(self, url: str, html: str, currency: str) -> PriceQuote | None:
         price = self._prices.extract(html)
         page = PageEvidence(html, price)
         sold_out = self._stock.detect(page) is Availability.SOLD_OUT

@@ -7,11 +7,11 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from tests.fakes import FixedMarket
 from tests.memory_stores import MemoryQuotes
 
 from decky_ig.application.caching_provider import CachingProvider
 from decky_ig.domain.currency import convert
-from decky_ig.domain.market import Market
 from decky_ig.domain.models import CacheEntry, GameRef, PriceQuote
 from decky_ig.domain.money import Money
 from decky_ig.domain.ports import PriceProvider
@@ -44,18 +44,18 @@ def _page(currency: str = "EUR", price: str = "10.00") -> str:
 
 
 def test_convert_applies_the_ratio_of_the_two_rates() -> None:
-    assert convert(Money(1000), "USD", RATES) == Money(1070, "USD")
+    assert convert(Money(1000, "EUR"), "USD", RATES) == Money(1070, "USD")
     assert convert(Money(1070, "USD"), "EUR", RATES) == Money(1000, "EUR")
 
 
 def test_convert_rounds_half_up_to_the_cent() -> None:
-    assert convert(Money(1), "GBP", RATES) == Money(1, "GBP")
-    assert convert(Money(3), "GBP", RATES) == Money(3, "GBP")
+    assert convert(Money(1, "EUR"), "GBP", RATES) == Money(1, "GBP")
+    assert convert(Money(3, "EUR"), "GBP", RATES) == Money(3, "GBP")
 
 
 def test_convert_keeps_an_amount_it_cannot_convert() -> None:
-    assert convert(Money(500), "EUR", RATES) == Money(500)
-    assert convert(Money(500), "JPY", RATES) == Money(500, "EUR")
+    assert convert(Money(500, "EUR"), "EUR", RATES) == Money(500, "EUR")
+    assert convert(Money(500, "EUR"), "JPY", RATES) == Money(500, "EUR")
     assert convert(Money(500, "JPY"), "EUR", RATES) == Money(500, "JPY")
 
 
@@ -89,16 +89,8 @@ def test_the_builder_prices_in_the_requested_currency() -> None:
     assert quote is not None
     assert quote.price == Money(839, "GBP")
     assert default_quote_builder().build("u", _page(), "EUR") == PriceQuote(
-        "u", Money(1000)
+        "u", Money(1000, "EUR")
     )
-
-
-class FixedMarket:
-    def __init__(self, currency: str) -> None:
-        self.currency = currency
-
-    async def current(self) -> Market:
-        return Market("fr", "FR", self.currency)
 
 
 class Inner:
@@ -107,14 +99,14 @@ class Inner:
 
     async def find(self, game: GameRef) -> PriceQuote | None:
         self.calls += 1
-        return PriceQuote(f"u{game.app_id}", Money(100))
+        return PriceQuote(f"u{game.app_id}", Money(100, "EUR"))
 
 
 def _provider(
     inner: Inner, store: MemoryQuotes, market: FixedMarket
 ) -> CachingProvider:
     return CachingProvider(
-        cast(PriceProvider, inner), store, lambda: timedelta(hours=1), market=market
+        cast(PriceProvider, inner), store, lambda: timedelta(hours=1), market
     )
 
 
@@ -133,7 +125,7 @@ def test_quotes_are_cached_per_currency() -> None:
 
 def test_the_store_keeps_one_row_per_game_and_currency(tmp_path: Path) -> None:
     store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
-    store.put(1, CacheEntry(PriceQuote("u", Money(500)), NOW, "EUR"))
+    store.put(1, CacheEntry(PriceQuote("u", Money(500, "EUR")), NOW, "EUR"))
     store.put(1, CacheEntry(PriceQuote("u", Money(540, "USD")), NOW, "USD"))
     store.put(1, CacheEntry(None, NOW, "GBP"))
     assert store.get(1, "USD") == CacheEntry(
@@ -161,4 +153,4 @@ def test_migration_4_keeps_the_quotes_of_every_older_schema(
         )
         connection.commit()
     entry = SqliteQuoteStore(Database(path)).get(1, "EUR")
-    assert entry == CacheEntry(PriceQuote("u", Money(500)), NOW, "EUR")
+    assert entry == CacheEntry(PriceQuote("u", Money(500, "EUR")), NOW, "EUR")

@@ -6,7 +6,6 @@ They define the behaviour every adapter must match (see test_port_contracts).
 from datetime import datetime
 
 from decky_ig.domain.models import CacheEntry, CatalogEntry, NameEntry
-from decky_ig.domain.money import DEFAULT_CURRENCY
 from decky_ig.domain.settings import Settings
 
 NEAR_PREFIX = 12
@@ -16,7 +15,7 @@ class MemoryQuotes:
     def __init__(self) -> None:
         self._rows: dict[tuple[int, str], CacheEntry] = {}
 
-    def get(self, app_id: int, market: str = DEFAULT_CURRENCY) -> CacheEntry | None:
+    def get(self, app_id: int, market: str) -> CacheEntry | None:
         return self._rows.get((app_id, market))
 
     def put(self, app_id: int, entry: CacheEntry) -> None:

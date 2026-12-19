@@ -23,7 +23,7 @@ from decky_ig.infrastructure.sqlite.name_store import SqliteNameStore
 from decky_ig.infrastructure.sqlite.quote_store import SqliteQuoteStore
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
-QUOTE = PriceQuote("https://example.test/1", Money(1499), in_stock=True)
+QUOTE = PriceQuote("https://example.test/1", Money(1499, "EUR"), in_stock=True)
 
 
 @pytest.fixture(params=["memory", "sqlite"])
@@ -55,27 +55,27 @@ def settings(request: pytest.FixtureRequest, tmp_path: Path) -> SettingsStore:
 
 
 def test_quotes_round_trip_including_negative_entries(quotes: QuoteStore) -> None:
-    assert quotes.get(1) is None
-    quotes.put(1, CacheEntry(QUOTE, NOW))
-    quotes.put(2, CacheEntry(None, NOW))
-    assert quotes.get(1) == CacheEntry(QUOTE, NOW)
-    assert quotes.get(2) == CacheEntry(None, NOW)
+    assert quotes.get(1, "EUR") is None
+    quotes.put(1, CacheEntry(QUOTE, NOW, "EUR"))
+    quotes.put(2, CacheEntry(None, NOW, "EUR"))
+    assert quotes.get(1, "EUR") == CacheEntry(QUOTE, NOW, "EUR")
+    assert quotes.get(2, "EUR") == CacheEntry(None, NOW, "EUR")
 
 
 def test_quotes_put_overwrites_and_delete_is_idempotent(quotes: QuoteStore) -> None:
-    quotes.put(1, CacheEntry(QUOTE, NOW))
-    quotes.put(1, CacheEntry(None, NOW))
-    assert quotes.get(1) == CacheEntry(None, NOW)
+    quotes.put(1, CacheEntry(QUOTE, NOW, "EUR"))
+    quotes.put(1, CacheEntry(None, NOW, "EUR"))
+    assert quotes.get(1, "EUR") == CacheEntry(None, NOW, "EUR")
     quotes.delete(1)
     quotes.delete(1)
-    assert quotes.get(1) is None
+    assert quotes.get(1, "EUR") is None
 
 
 def test_quotes_clear_forgets_everything(quotes: QuoteStore) -> None:
-    quotes.put(1, CacheEntry(QUOTE, NOW))
-    quotes.put(2, CacheEntry(QUOTE, NOW))
+    quotes.put(1, CacheEntry(QUOTE, NOW, "EUR"))
+    quotes.put(2, CacheEntry(QUOTE, NOW, "EUR"))
     quotes.clear()
-    assert (quotes.get(1), quotes.get(2)) == (None, None)
+    assert (quotes.get(1, "EUR"), quotes.get(2, "EUR")) == (None, None)
 
 
 def test_names_round_trip_hits_and_misses(names: NameStore) -> None:

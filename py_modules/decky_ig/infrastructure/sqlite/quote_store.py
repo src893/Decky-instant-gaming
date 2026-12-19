@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from decky_ig.domain.models import CacheEntry, PriceQuote
-from decky_ig.domain.money import DEFAULT_CURRENCY, Money
+from decky_ig.domain.money import Money
 from decky_ig.infrastructure.sqlite.database import Database
 
 SELECT = (
@@ -45,7 +45,7 @@ class SqliteQuoteStore:
                 connection.execute("DELETE FROM price_quotes")
                 connection.execute(STAMP_FORMAT, (self._version,))
 
-    def get(self, app_id: int, market: str = DEFAULT_CURRENCY) -> CacheEntry | None:
+    def get(self, app_id: int, market: str) -> CacheEntry | None:
         with self._database.connect() as connection:
             row = connection.execute(SELECT, (app_id, market)).fetchone()
         return None if row is None else _to_entry(row, market)
@@ -57,7 +57,7 @@ class SqliteQuoteStore:
             entry.market,
             quote.url if quote else None,
             quote.price.cents if quote else None,
-            quote.price.currency if quote else DEFAULT_CURRENCY,
+            quote.price.currency if quote else entry.market,
             quote.in_stock if quote else True,
             entry.fetched_at.isoformat(),
         )

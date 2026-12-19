@@ -228,4 +228,4 @@ def test_resolver_logs_when_the_market_cannot_be_read(
 
 
 def test_the_fallback_market_claims_no_country() -> None:
-    assert Market("en", None, "EUR") == DEFAULT_MARKET
+    assert Market("en", None, "USD") == DEFAULT_MARKET

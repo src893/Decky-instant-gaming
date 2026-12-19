@@ -7,7 +7,7 @@ from typing import Any, cast
 
 import aiohttp
 import pytest
-from tests.fakes import FakeClock
+from tests.fakes import FakeClock, FixedMarket
 from tests.fakes_http import FakeCefHttp, FakeSocket
 
 from decky_ig.application.caching_provider import CachingProvider
@@ -87,7 +87,7 @@ def _board(clock: FakeClock) -> PriceBoard:
 def test_board_asks_again_once_the_ttl_has_elapsed() -> None:
     clock, games = FakeClock(), [GameRef(1, "A")]
     board = _board(clock)
-    board.record({1: PriceQuote("u", Money(100))})
+    board.record({1: PriceQuote("u", Money(100, "EUR"))})
     assert board.pending(games) == []
     clock.advance(HOUR)
     assert board.pending(games) == games
@@ -96,7 +96,7 @@ def test_board_asks_again_once_the_ttl_has_elapsed() -> None:
 
 def test_board_drops_a_quote_that_disappeared_upstream() -> None:
     board, games = _board(FakeClock()), [GameRef(1, "A")]
-    board.record({1: PriceQuote("u", Money(100))})
+    board.record({1: PriceQuote("u", Money(100, "EUR"))})
     board.record({1: None})
     assert board.visible(games) == {}
 
@@ -128,12 +128,16 @@ class BrokenStore:
 
 class Inner:
     async def find(self, _game: GameRef) -> PriceQuote | None:
-        return PriceQuote("u", Money(1))
+        return PriceQuote("u", Money(1, "EUR"))
 
 
 def test_a_failing_quote_cache_only_costs_a_refetch() -> None:
-    provider = CachingProvider(Inner(), cast(QuoteStore, BrokenStore()), lambda: HOUR)
-    assert asyncio.run(provider.find(GameRef(1, "A"))) == PriceQuote("u", Money(1))
+    provider = CachingProvider(
+        Inner(), cast(QuoteStore, BrokenStore()), lambda: HOUR, FixedMarket()
+    )
+    assert asyncio.run(provider.find(GameRef(1, "A"))) == PriceQuote(
+        "u", Money(1, "EUR")
+    )
 
 
 class Boom:

@@ -2,7 +2,7 @@ import asyncio
 from datetime import timedelta
 from pathlib import Path
 
-from tests.fakes import FakeClock, FakeGateway, FakeProvider, make_board
+from tests.fakes import FakeClock, FakeGateway, FakeProvider, FixedMarket, make_board
 
 from decky_ig.application.caching_provider import CachingProvider
 from decky_ig.application.quote_service import QuoteService
@@ -67,7 +67,7 @@ def test_outage_triggers_cooldown_then_recovers(tmp_path: Path) -> None:
 def test_cache_respects_ttl(tmp_path: Path) -> None:
     clock, inner = FakeClock(), FakeProvider()
     store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
-    provider = CachingProvider(inner, store, lambda: TTL, clock)
+    provider = CachingProvider(inner, store, lambda: TTL, FixedMarket(), clock)
     game = GameRef(1, "G1")
     asyncio.run(provider.find(game))
     asyncio.run(provider.find(game))

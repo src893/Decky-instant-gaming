@@ -18,11 +18,11 @@ NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 def test_money_rejects_negative_amounts() -> None:
     with pytest.raises(ValueError, match="negative"):
-        Money(-1)
+        Money(-1, "EUR")
 
 
 def test_money_formats_known_and_unknown_currencies() -> None:
-    assert Money(1999).format() == "19,99€"
+    assert Money(1999, "EUR").format() == "19,99€"
     assert Money(5, "USD").format() == "$0.05"
     assert Money(1234, "GBP").format() == "£12.34"
     assert Money(1234, "PLN").format() == "12,34 PLN"
@@ -30,7 +30,7 @@ def test_money_formats_known_and_unknown_currencies() -> None:
 
 @given(st.integers(min_value=0, max_value=10_000_000))
 def test_money_format_round_trips_the_amount(cents: int) -> None:
-    units, _, decimals = Money(cents).format().removesuffix("€").partition(",")
+    units, _, decimals = Money(cents, "EUR").format().removesuffix("€").partition(",")
     assert int(units) * 100 + int(decimals) == cents
 
 
@@ -46,14 +46,14 @@ def _legacy_database(path: Path) -> None:
 
 def test_older_databases_default_to_euro(tmp_path: Path) -> None:
     _legacy_database(tmp_path / "db.sqlite3")
-    entry = SqliteQuoteStore(Database(tmp_path / "db.sqlite3")).get(1)
+    entry = SqliteQuoteStore(Database(tmp_path / "db.sqlite3")).get(1, "EUR")
     assert entry is not None
     assert entry.quote == PriceQuote("u", Money(500, "EUR"))
 
 
 def test_the_currency_is_stored(tmp_path: Path) -> None:
     store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
-    store.put(2, CacheEntry(PriceQuote("v", Money(700, "USD")), NOW))
-    entry = store.get(2)
+    store.put(2, CacheEntry(PriceQuote("v", Money(700, "USD")), NOW, "EUR"))
+    entry = store.get(2, "EUR")
     assert entry is not None
     assert entry.quote == PriceQuote("v", Money(700, "USD"))

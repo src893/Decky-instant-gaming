@@ -17,18 +17,24 @@ NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 def test_quote_round_trip(tmp_path: Path) -> None:
     store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
-    store.put(1, CacheEntry(PriceQuote("u", Money(1499)), NOW))
-    store.put(2, CacheEntry(None, NOW))
-    assert store.get(1) == CacheEntry(PriceQuote("u", Money(1499)), NOW)
-    assert store.get(2) == CacheEntry(None, NOW)
+    store.put(1, CacheEntry(PriceQuote("u", Money(1499, "EUR")), NOW, "EUR"))
+    store.put(2, CacheEntry(None, NOW, "EUR"))
+    assert store.get(1, "EUR") == CacheEntry(
+        PriceQuote("u", Money(1499, "EUR")), NOW, "EUR"
+    )
+    assert store.get(2, "EUR") == CacheEntry(None, NOW, "EUR")
     store.clear()
-    assert store.get(1) is None
+    assert store.get(1, "EUR") is None
 
 
 def test_out_of_stock_flag_survives_the_store(tmp_path: Path) -> None:
     store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
-    store.put(1, CacheEntry(PriceQuote("u", Money(0), in_stock=False), NOW))
-    assert store.get(1) == CacheEntry(PriceQuote("u", Money(0), in_stock=False), NOW)
+    store.put(
+        1, CacheEntry(PriceQuote("u", Money(0, "EUR"), in_stock=False), NOW, "EUR")
+    )
+    assert store.get(1, "EUR") == CacheEntry(
+        PriceQuote("u", Money(0, "EUR"), in_stock=False), NOW, "EUR"
+    )
 
 
 def test_catalog_prefers_lowest_rank(tmp_path: Path) -> None:
@@ -72,8 +78,8 @@ def test_quotes_stored_by_another_format_are_dropped(tmp_path: Path) -> None:
     database = Database(tmp_path / "db.sqlite3")
     first = SqliteQuoteStore(database, 1)
     first.prepare()
-    first.put(1, CacheEntry(PriceQuote("u", Money(1499)), NOW))
-    assert first.get(1) is not None
+    first.put(1, CacheEntry(PriceQuote("u", Money(1499, "EUR")), NOW, "EUR"))
+    assert first.get(1, "EUR") is not None
     second = SqliteQuoteStore(database, 2)
     second.prepare()
-    assert second.get(1) is None
+    assert second.get(1, "EUR") is None
