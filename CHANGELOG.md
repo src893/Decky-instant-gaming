@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
 ### Fixed
 - The market read (`market: Market(…)`) was only logged when it differed from the French default, so a French player saw nothing. It is now logged on its first successful read, and a failed read is logged (`market: not readable`).
 - The market read never completed because the CEF client did not wait for the promise returned by injected scripts (`awaitPromise`).
