@@ -11,5 +11,10 @@
   "logsReset": "Дневниците на плъгина са нулирани",
   "dumpLayout": "Запис на структурата на списъка с желания",
   "layoutDumped": "Структурата е записана в дневника на плъгина",
-  "failed": "Действието не бе успешно, проверете дневника на плъгина"
+  "failed": "Действието не бе успешно, проверете дневника на плъгина",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

@@ -38,21 +38,25 @@ def decky(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return module
 
 
+CALLABLES = (
+    "_main",
+    "_unload",
+    "get_settings",
+    "update_settings",
+    "clear_cache",
+    "reset_logs",
+    "scan_wishlist",
+    "dump_price_block",
+    "account_status",
+    "dismiss_account_notice",
+    "connect_account",
+)
+
+
 def test_main_module_exposes_a_loadable_plugin(decky: ModuleType) -> None:
-    module = _load_main()
-    plugin = module.Plugin()
-    for name in (
-        "_main",
-        "_unload",
-        "get_settings",
-        "update_settings",
-        "clear_cache",
-        "reset_logs",
-        "scan_wishlist",
-        "dump_price_block",
-    ):
-        assert callable(getattr(plugin, name))
-    assert module.Plugin.environment is decky
+    plugin = _load_main().Plugin()
+    assert all(callable(getattr(plugin, name)) for name in CALLABLES)
+    assert _load_main().Plugin.environment is decky
 
 
 @pytest.mark.usefixtures("decky")

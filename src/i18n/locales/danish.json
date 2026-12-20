@@ -11,5 +11,10 @@
   "logsReset": "Pluginets logfiler er nulstillet",
   "dumpLayout": "Log ønskelistens layout",
   "layoutDumped": "Layoutet er skrevet til pluginets log",
-  "failed": "Handlingen mislykkedes, tjek pluginets log"
+  "failed": "Handlingen mislykkedes, tjek pluginets log",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

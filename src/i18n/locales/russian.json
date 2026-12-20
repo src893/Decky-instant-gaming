@@ -11,5 +11,10 @@
   "logsReset": "Журналы плагина сброшены",
   "dumpLayout": "Записать структуру списка желаемого в журнал",
   "layoutDumped": "Структура записана в журнал плагина",
-  "failed": "Не удалось выполнить действие, проверьте журнал плагина"
+  "failed": "Не удалось выполнить действие, проверьте журнал плагина",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

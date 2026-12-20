@@ -11,5 +11,10 @@
   "logsReset": "Τα αρχεία καταγραφής του πρόσθετου επαναφέρθηκαν",
   "dumpLayout": "Καταγραφή της διάταξης της λίστας επιθυμιών",
   "layoutDumped": "Η διάταξη γράφτηκε στο αρχείο καταγραφής του πρόσθετου",
-  "failed": "Η ενέργεια απέτυχε, ελέγξτε το αρχείο καταγραφής του πρόσθετου"
+  "failed": "Η ενέργεια απέτυχε, ελέγξτε το αρχείο καταγραφής του πρόσθετου",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

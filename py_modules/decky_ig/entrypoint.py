@@ -6,6 +6,7 @@ from decky_ig.application.facade import PluginFacade
 from decky_ig.application.scanner import ScanPayload
 from decky_ig.application.settings_service import SettingsPayload
 from decky_ig.composition import FacadeBuilder
+from decky_ig.entrypoint_account import AccountEndpoints
 from decky_ig.infrastructure.paths import AppPaths
 
 LOG = logging.getLogger("decky_ig")
@@ -18,7 +19,7 @@ class DeckyEnvironment(Protocol):
     DECKY_PLUGIN_VERSION: str
 
 
-class PluginApi:
+class PluginApi(AccountEndpoints):
     environment: ClassVar[DeckyEnvironment]
     builder: ClassVar[type[FacadeBuilder]] = FacadeBuilder
     _facade: PluginFacade | None = None

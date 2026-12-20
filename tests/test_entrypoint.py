@@ -8,10 +8,27 @@ from decky_ig.composition import FacadeBuilder
 from decky_ig.entrypoint import PluginApi
 
 
+class FakeAccount:
+    def __init__(self, calls: list[str]) -> None:
+        self.calls = calls
+
+    async def status(self) -> dict[str, object]:
+        return {"currency": "GBP", "notice": False}
+
+    def dismiss_notice(self) -> None:
+        self.calls.append("dismiss")
+
+    async def wait_for_sign_in(self) -> dict[str, object]:
+        return {"currency": "GBP", "notice": True}
+
+
 @dataclass
 class FakeFacade:
     started: bool = False
     calls: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.account = FakeAccount(self.calls)
 
     def start(self) -> None:
         self.started = True
@@ -80,6 +97,10 @@ def test_callables_delegate_to_the_facade(tmp_path: Path) -> None:
     assert asyncio.run(plugin.update_settings({"a": 1})) == {"a": 1}
     assert asyncio.run(plugin.scan_wishlist()) == {"total": 3, "matched": 2}
     assert asyncio.run(plugin.dump_price_block()) == 7
+    assert asyncio.run(plugin.account_status())["currency"] == "GBP"
+    assert asyncio.run(plugin.connect_account())["notice"] is True
+    asyncio.run(plugin.dismiss_account_notice())
+    assert "dismiss" in _fake(plugin).calls
 
 
 def test_unload_shuts_the_facade_down(tmp_path: Path) -> None:

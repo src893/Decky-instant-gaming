@@ -70,5 +70,13 @@ class CefClient:
             await socket.send_json(_request(expression))
             return _unwrap(await _await_reply(socket))
 
+    async def close_tab(self, tab: CefTab) -> None:
+        target = tab.ws_url.rsplit("/", 1)[-1]
+        try:
+            async with self._session.get().get(f"{self._base_url}/json/close/{target}"):
+                return
+        except (aiohttp.ClientError, TimeoutError):
+            return
+
     async def close(self) -> None:
         await self._session.close()

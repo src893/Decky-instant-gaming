@@ -11,5 +11,10 @@
   "logsReset": "Plugin-Protokolle zurückgesetzt",
   "dumpLayout": "Wunschlisten-Layout protokollieren",
   "layoutDumped": "Layout in das Plugin-Protokoll geschrieben",
-  "failed": "Aktion fehlgeschlagen, siehe Plugin-Protokoll"
+  "failed": "Aktion fehlgeschlagen, siehe Plugin-Protokoll",
+  "account": "Instant-Gaming-Konto",
+  "connectInstantGaming": "Instant Gaming verbinden",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

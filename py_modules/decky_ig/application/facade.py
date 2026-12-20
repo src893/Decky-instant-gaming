@@ -3,6 +3,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
+from decky_ig.application.account_service import AccountService
 from decky_ig.application.scanner import ScanPayload, WishlistScanner
 from decky_ig.application.settings_service import SettingsPayload, SettingsService
 from decky_ig.application.watcher import WishlistWatcher
@@ -28,6 +29,7 @@ class PluginFacade:
     gateway: LayoutInspector
     log: LogControl
     market: MarketReader
+    account: AccountService
     closers: tuple[Callable[[], Awaitable[None]], ...]
 
     def start(self) -> None:

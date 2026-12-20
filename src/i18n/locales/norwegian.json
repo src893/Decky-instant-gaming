@@ -11,5 +11,10 @@
   "logsReset": "Programtilleggets logger er tilbakestilt",
   "dumpLayout": "Logg ønskelistens oppsett",
   "layoutDumped": "Oppsettet er skrevet til programtilleggets logg",
-  "failed": "Handlingen mislyktes, sjekk programtilleggets logg"
+  "failed": "Handlingen mislyktes, sjekk programtilleggets logg",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

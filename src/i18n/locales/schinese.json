@@ -11,5 +11,10 @@
   "logsReset": "插件日志已重置",
   "dumpLayout": "记录愿望单布局",
   "layoutDumped": "布局已写入插件日志",
-  "failed": "操作失败，请查看插件日志"
+  "failed": "操作失败，请查看插件日志",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

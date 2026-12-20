@@ -12,6 +12,11 @@ export interface Catalog {
   dumpLayout: string;
   layoutDumped: string;
   failed: string;
+  account: string;
+  connectInstantGaming: string;
+  accountCurrency: string;
+  accountNotice: string;
+  dismissNotice: string;
 }
 
 export interface Messages extends Omit<Catalog, "scanDone"> {

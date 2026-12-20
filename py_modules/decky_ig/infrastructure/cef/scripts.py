@@ -10,6 +10,7 @@ class Script(StrEnum):
     RENDER = "render"
     DUMP = "dump"
     MARKET = "market"
+    ACCOUNT = "account"
     SCAN_BEGIN = "scan_begin"
     SCAN_STEP = "scan_step"
     SCAN_END = "scan_end"

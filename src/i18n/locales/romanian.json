@@ -11,5 +11,10 @@
   "logsReset": "Jurnalele pluginului au fost resetate",
   "dumpLayout": "Înregistrează aspectul listei de dorințe",
   "layoutDumped": "Aspectul a fost scris în jurnalul pluginului",
-  "failed": "Acțiunea a eșuat, verifică jurnalul pluginului"
+  "failed": "Acțiunea a eșuat, verifică jurnalul pluginului",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

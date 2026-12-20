@@ -11,5 +11,10 @@
   "logsReset": "Log del plugin reimpostati",
   "dumpLayout": "Registra il layout della lista dei desideri",
   "layoutDumped": "Layout scritto nel log del plugin",
-  "failed": "Azione non riuscita, controlla il log del plugin"
+  "failed": "Azione non riuscita, controlla il log del plugin",
+  "account": "Account Instant Gaming",
+  "connectInstantGaming": "Collega Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

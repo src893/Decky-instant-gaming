@@ -1,6 +1,9 @@
 import asyncio
 from typing import cast
 
+from tests.fakes import FakeSession, MemoryStore
+
+from decky_ig.application.account_service import AccountService
 from decky_ig.application.facade import PluginFacade
 from decky_ig.application.polling import PollingLoop
 from decky_ig.application.scanner import ScanReport, WishlistScanner
@@ -8,7 +11,6 @@ from decky_ig.application.settings_service import SettingsService
 from decky_ig.application.watcher import WishlistWatcher
 from decky_ig.domain.market import DEFAULT_MARKET, Market
 from decky_ig.domain.ports import LayoutInspector, LogControl, MarketReader
-from decky_ig.domain.settings import Settings
 
 
 class Journal:
@@ -58,14 +60,6 @@ class FakeLog:
         return None
 
 
-class MemoryStore:
-    def load(self) -> Settings:
-        return Settings()
-
-    def save(self, _settings: Settings) -> None:
-        return None
-
-
 def _facade(journal: Journal) -> PluginFacade:
     async def close() -> None:
         journal.note("close")
@@ -78,6 +72,7 @@ def _facade(journal: Journal) -> PluginFacade:
         cast(LayoutInspector, FakeLayout()),
         cast(LogControl, FakeLog()),
         cast(MarketReader, FakeMarket()),
+        AccountService(FakeSession(), SettingsService(MemoryStore()), "1.0.0"),
         (close, close),
     )
 

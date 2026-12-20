@@ -25,11 +25,20 @@ def _require_bool(name: str, value: object) -> bool:
     return value
 
 
+def _require_text(name: str, value: object) -> str:
+    if not isinstance(value, str):
+        message = f"unsupported {name}: {value!r}"
+        raise ValueError(message)  # noqa: TRY004
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     enabled: bool = True
     ttl_hours: TtlHours = TtlHours.QUARTER_DAY
+    notice_version: str = ""
 
     def __post_init__(self) -> None:
         _require_bool("enabled", self.enabled)
+        _require_text("notice_version", self.notice_version)
         object.__setattr__(self, "ttl_hours", _coerce_ttl(self.ttl_hours))

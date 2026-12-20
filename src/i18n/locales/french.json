@@ -11,5 +11,10 @@
   "logsReset": "Journaux du plugin réinitialisés",
   "dumpLayout": "Journaliser la structure de la liste",
   "layoutDumped": "Structure écrite dans le journal du plugin",
-  "failed": "Échec de l'action, consultez le journal du plugin"
+  "failed": "Échec de l'action, consultez le journal du plugin",
+  "account": "Compte Instant Gaming",
+  "connectInstantGaming": "Connecter Instant Gaming",
+  "accountCurrency": "Devise",
+  "accountNotice": "Vous pouvez vous identifier sur Instant Gaming ou non. Identifié, l'état des stocks, les prix et la détection de votre devise sont bien plus précis.",
+  "dismissNotice": "Fermer"
 }

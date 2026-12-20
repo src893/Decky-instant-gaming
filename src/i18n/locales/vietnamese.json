@@ -11,5 +11,10 @@
   "logsReset": "Đã đặt lại nhật ký plugin",
   "dumpLayout": "Ghi bố cục danh sách mong muốn",
   "layoutDumped": "Đã ghi bố cục vào nhật ký plugin",
-  "failed": "Thao tác thất bại, hãy kiểm tra nhật ký plugin"
+  "failed": "Thao tác thất bại, hãy kiểm tra nhật ký plugin",
+  "account": "Instant Gaming account",
+  "connectInstantGaming": "Connect Instant Gaming",
+  "accountCurrency": "Currency",
+  "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+  "dismissNotice": "Close"
 }

@@ -7,6 +7,7 @@ from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.market import Market
 from decky_ig.domain.models import GameRef, PriceQuote
 from decky_ig.domain.money import Money
+from decky_ig.domain.settings import Settings
 
 
 def make_board(settings: SettingsService) -> PriceBoard:
@@ -79,3 +80,32 @@ class FixedMarket:
 
     async def current(self) -> Market:
         return Market(self.language, "FR", self.currency)
+
+
+class FakeSession:
+    """An account session that signs in after `signs_in_after` refreshes."""
+
+    def __init__(self, signs_in_after: int = 1) -> None:
+        self.signs_in_after = signs_in_after
+        self.refreshes = 0
+        self.closed = 0
+
+    async def code(self) -> str | None:
+        return "GBP" if self.refreshes >= self.signs_in_after else None
+
+    async def refresh(self) -> str | None:
+        self.refreshes += 1
+        return await self.code()
+
+    async def close(self) -> None:
+        self.closed += 1
+
+
+class MemoryStore:
+    """A settings store that keeps nothing: the service holds the state."""
+
+    def load(self) -> Settings:
+        return Settings()
+
+    def save(self, _settings: Settings) -> None:
+        return None

@@ -1,10 +1,11 @@
 import aiohttp
 
+from decky_ig.application.account_service import AccountService
 from decky_ig.application.event_bus import EventBus
 from decky_ig.application.facade import PluginFacade
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.composition.config import CEF_TIMEOUT, CEF_URL, QUOTE_FORMAT
-from decky_ig.composition.market import build_market_resolver
+from decky_ig.composition.market import build_market
 from decky_ig.composition.providers import ProviderFactory
 from decky_ig.composition.workers import WorkerFactory
 from decky_ig.infrastructure.cef.client import CefClient
@@ -44,13 +45,16 @@ class FacadeBuilder:
         paths = self._paths
         cef = CefClient(LazySession(self._cef_session), CEF_URL)
         scripts = ScriptLibrary(paths.scripts_dir)
-        market = build_market_resolver(cef, scripts, factory.http)
+        market = build_market(cef, scripts, factory.http)
         page = WishlistPage(cef, scripts, load_logo_data_uri(paths.logo_file))
         workers = WorkerFactory(page, settings, quotes, bus)
         watcher, scanner = workers.build(factory.build(market), factory.warmer)
         closers = (factory.fetcher.close, cef.close)
         log = PluginLog(paths.log_file)
-        return PluginFacade(settings, watcher, scanner, bus, page, log, market, closers)
+        account = AccountService(market, settings, self._version)
+        return PluginFacade(
+            settings, watcher, scanner, bus, page, log, market, account, closers
+        )
 
     @staticmethod
     def _quotes(database: Database) -> SqliteQuoteStore:

@@ -1,4 +1,5 @@
 import { callable } from "@decky/api";
+import type { AccountStatus } from "../domain/account";
 import type { ScanReport } from "../domain/scan";
 import type { Settings } from "../domain/settings";
 
@@ -9,6 +10,9 @@ interface Backend {
   resetLogs(): Promise<void>;
   scanWishlist(): Promise<ScanReport>;
   dumpPriceBlock(): Promise<number>;
+  accountStatus(): Promise<AccountStatus>;
+  dismissAccountNotice(): Promise<void>;
+  connectAccount(): Promise<AccountStatus>;
 }
 
 export const backend: Backend = {
@@ -18,4 +22,7 @@ export const backend: Backend = {
   resetLogs: callable<[], void>("reset_logs"),
   scanWishlist: callable<[], ScanReport>("scan_wishlist"),
   dumpPriceBlock: callable<[], number>("dump_price_block"),
+  accountStatus: callable<[], AccountStatus>("account_status"),
+  dismissAccountNotice: callable<[], void>("dismiss_account_notice"),
+  connectAccount: callable<[], AccountStatus>("connect_account"),
 };

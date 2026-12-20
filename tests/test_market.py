@@ -132,9 +132,13 @@ class Client:
         self._tabs = tabs
         self.reply = reply
         self.scripts: list[str] = []
+        self.closed: list[CefTab] = []
 
     async def tabs(self) -> list[CefTab]:
         return self._tabs
+
+    async def close_tab(self, tab: CefTab) -> None:
+        self.closed.append(tab)
 
     async def evaluate(self, tab: CefTab, expression: str) -> object:  # noqa: ARG002
         if isinstance(self.reply, Exception):
