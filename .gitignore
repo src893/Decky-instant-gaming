@@ -13,3 +13,4 @@ uv.lock
 .hypothesis/
 coverage.xml
 .import_linter_cache/
+*.egg-info/

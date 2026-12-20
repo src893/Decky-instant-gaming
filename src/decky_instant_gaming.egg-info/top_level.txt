@@ -1,5 +1,0 @@
-backend
-components
-domain
-hooks
-i18n
