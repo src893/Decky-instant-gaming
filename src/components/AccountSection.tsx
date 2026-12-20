@@ -18,7 +18,7 @@ export function AccountSection({ status, connect, dismiss, messages }: Props) {
       )}
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={() => void connect()}>
-          {messages.connectInstantGaming}
+          {status.currency ? messages.openAccountSettings : messages.connectInstantGaming}
         </ButtonItem>
       </PanelSectionRow>
     </PanelSection>

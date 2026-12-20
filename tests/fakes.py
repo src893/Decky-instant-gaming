@@ -85,10 +85,11 @@ class FixedMarket:
 class FakeSession:
     """An account session that signs in after `signs_in_after` refreshes."""
 
-    def __init__(self, signs_in_after: int = 1) -> None:
+    def __init__(self, signs_in_after: int = 1, open_polls: int = 10**6) -> None:
         self.signs_in_after = signs_in_after
+        self.open_polls = open_polls
         self.refreshes = 0
-        self.closed = 0
+        self.polls = 0
 
     async def code(self) -> str | None:
         return "GBP" if self.refreshes >= self.signs_in_after else None
@@ -97,8 +98,9 @@ class FakeSession:
         self.refreshes += 1
         return await self.code()
 
-    async def close(self) -> None:
-        self.closed += 1
+    async def is_open(self) -> bool:
+        self.polls += 1
+        return self.polls <= self.open_polls
 
 
 class MemoryStore:

@@ -18,6 +18,9 @@ class FakeAccount:
     def dismiss_notice(self) -> None:
         self.calls.append("dismiss")
 
+    async def follow(self) -> dict[str, object]:
+        return {"currency": "EUR", "notice": False}
+
     async def wait_for_sign_in(self) -> dict[str, object]:
         return {"currency": "GBP", "notice": True}
 
@@ -99,6 +102,7 @@ def test_callables_delegate_to_the_facade(tmp_path: Path) -> None:
     assert asyncio.run(plugin.dump_price_block()) == 7
     assert asyncio.run(plugin.account_status())["currency"] == "GBP"
     assert asyncio.run(plugin.connect_account())["notice"] is True
+    assert asyncio.run(plugin.follow_account())["currency"] == "EUR"
     asyncio.run(plugin.dismiss_account_notice())
     assert "dismiss" in _fake(plugin).calls
 

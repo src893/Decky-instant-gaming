@@ -45,7 +45,7 @@ class FacadeBuilder:
         paths = self._paths
         cef = CefClient(LazySession(self._cef_session), CEF_URL)
         scripts = ScriptLibrary(paths.scripts_dir)
-        market = build_market(cef, scripts, factory.http)
+        market = build_market(cef, scripts, factory.http, bus)
         page = WishlistPage(cef, scripts, load_logo_data_uri(paths.logo_file))
         workers = WorkerFactory(page, settings, quotes, bus)
         watcher, scanner = workers.build(factory.build(market), factory.warmer)

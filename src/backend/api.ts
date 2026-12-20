@@ -13,6 +13,7 @@ interface Backend {
   accountStatus(): Promise<AccountStatus>;
   dismissAccountNotice(): Promise<void>;
   connectAccount(): Promise<AccountStatus>;
+  followAccount(): Promise<AccountStatus>;
 }
 
 export const backend: Backend = {
@@ -25,4 +26,5 @@ export const backend: Backend = {
   accountStatus: callable<[], AccountStatus>("account_status"),
   dismissAccountNotice: callable<[], void>("dismiss_account_notice"),
   connectAccount: callable<[], AccountStatus>("connect_account"),
+  followAccount: callable<[], AccountStatus>("follow_account"),
 };

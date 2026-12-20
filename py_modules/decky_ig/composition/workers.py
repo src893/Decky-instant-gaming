@@ -5,7 +5,11 @@ from decky_ig.application.refresh_desk import RefreshDesk
 from decky_ig.application.resolver import BatchResolver
 from decky_ig.application.scanner import WishlistScanner
 from decky_ig.application.settings_service import SettingsService
-from decky_ig.application.subscribers import CacheInvalidator, EventLogger
+from decky_ig.application.subscribers import (
+    BoardRefresher,
+    CacheInvalidator,
+    EventLogger,
+)
 from decky_ig.application.watcher import WishlistWatcher
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.ports import NameWarmer, PriceProvider
@@ -33,6 +37,7 @@ class WorkerFactory:
     ) -> tuple[WishlistWatcher, WishlistScanner]:
         board = PriceBoard(utc_now, self._settings.ttl)
         CacheInvalidator(self._quotes, board).subscribe_to(self._bus)
+        BoardRefresher(board).subscribe_to(self._bus)
         EventLogger().subscribe_to(self._bus)
         resolver = BatchResolver(QuoteService(provider, self._bus), board, warmer)
         desk = RefreshDesk(self._page, self._quotes, resolver)

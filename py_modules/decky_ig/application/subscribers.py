@@ -5,6 +5,7 @@ from decky_ig.application.price_board import PriceBoard
 from decky_ig.domain.events import (
     CacheCleared,
     CatalogRefreshed,
+    CurrencyChanged,
     QuotesResolved,
     ScanFinished,
 )
@@ -26,6 +27,19 @@ class CacheInvalidator:
 
     def _invalidate(self, _event: object) -> None:
         self._quotes.clear()
+        self._board.reset()
+
+
+class BoardRefresher:
+    """Drops the displayed quotes once the currency changes: wrong currency."""
+
+    def __init__(self, board: PriceBoard) -> None:
+        self._board = board
+
+    def subscribe_to(self, bus: EventBus) -> None:
+        bus.subscribe(CurrencyChanged, self._refresh)
+
+    def _refresh(self, _event: CurrencyChanged) -> None:
         self._board.reset()
 
 

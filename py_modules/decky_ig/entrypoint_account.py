@@ -15,5 +15,8 @@ class AccountEndpoints:
     async def dismiss_account_notice(self) -> None:
         self.facade.account.dismiss_notice()
 
+    async def follow_account(self) -> AccountPayload:
+        return await self.facade.account.follow()
+
     async def connect_account(self) -> AccountPayload:
         return await self.facade.account.wait_for_sign_in()

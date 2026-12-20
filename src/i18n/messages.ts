@@ -15,6 +15,7 @@ export interface Catalog {
   account: string;
   connectInstantGaming: string;
   accountCurrency: string;
+  openAccountSettings: string;
   accountNotice: string;
   dismissNotice: string;
 }

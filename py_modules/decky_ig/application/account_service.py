@@ -43,7 +43,18 @@ class AccountService:
     async def wait_for_sign_in(self) -> AccountPayload:
         for _ in range(ATTEMPTS):
             if await self._session.refresh():
-                await self._session.close()
+                break
+            await self._sleep(DELAY)
+        return await self.status()
+
+    async def follow(self) -> AccountPayload:
+        initial, seen = await self._session.code(), False
+        for _ in range(ATTEMPTS):
+            if await self._session.is_open():
+                seen = True
+                if await self._session.refresh() != initial:
+                    break
+            elif seen:
                 break
             await self._sleep(DELAY)
         return await self.status()

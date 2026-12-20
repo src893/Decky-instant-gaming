@@ -2,6 +2,7 @@ import { Navigation } from "@decky/ui";
 import { useCallback, useEffect, useState } from "react";
 import { backend } from "../backend/api";
 import { type AccountStatus, NO_ACCOUNT } from "../domain/account";
+import { currentPoint, reopenQuickAccess, returnTo } from "../navigation/returnPoint";
 
 const SETTINGS_URL = "https://www.instant-gaming.com/en/settings/";
 
@@ -19,14 +20,18 @@ export function useAccount(): AccountHandle {
   }, []);
 
   const connect = useCallback(async () => {
+    const before = status.currency;
+    const origin = currentPoint();
     Navigation.CloseSideMenus();
     Navigation.NavigateToExternalWeb(SETTINGS_URL);
     try {
-      setStatus(await backend.connectAccount());
+      const next = await (before ? backend.followAccount() : backend.connectAccount());
+      setStatus(next);
+      if (next.currency !== null && next.currency !== before) returnTo(origin);
     } finally {
-      Navigation.OpenQuickAccessMenu();
+      reopenQuickAccess();
     }
-  }, []);
+  }, [status.currency]);
 
   const dismiss = useCallback(async () => {
     setStatus((previous) => ({ ...previous, notice: false }));

@@ -50,6 +50,7 @@ CALLABLES = (
     "account_status",
     "dismiss_account_notice",
     "connect_account",
+    "follow_account",
 )
 
 

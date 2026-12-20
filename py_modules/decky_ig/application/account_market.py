@@ -3,8 +3,9 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from decky_ig.domain.clock import Clock, utc_now
+from decky_ig.domain.events import CurrencyChanged, NoEvents
 from decky_ig.domain.market import SUPPORTED_CURRENCIES, Market
-from decky_ig.domain.ports import AccountCurrencySource, MarketReader
+from decky_ig.domain.ports import AccountCurrencySource, EventPublisher, MarketReader
 
 LOG = logging.getLogger(__name__)
 ACCOUNT_TTL = timedelta(minutes=10)
@@ -23,18 +24,28 @@ class AccountMarket:
         self,
         inner: MarketReader,
         source: AccountCurrencySource,
+        events: EventPublisher | None = None,
         clock: Clock = utc_now,
     ) -> None:
         self._inner = inner
         self._source = source
         self._clock = clock
+        self._events = events or NoEvents()
+        self._announced: str | None = None
         self._code: str | None = None
         self._expires = NEVER
 
     async def current(self) -> Market:
         market = await self._inner.current()
         code = await self.code()
-        return replace(market, currency=code) if code else market
+        market = replace(market, currency=code) if code else market
+        self._announce(market.currency)
+        return market
+
+    def _announce(self, currency: str) -> None:
+        if currency != self._announced:
+            self._announced = currency
+            self._events.publish(CurrencyChanged(currency))
 
     async def code(self) -> str | None:
         if self._clock() >= self._expires:
@@ -50,5 +61,5 @@ class AccountMarket:
             self._code = valid
         return self._code
 
-    async def close(self) -> None:
-        await self._source.close()
+    async def is_open(self) -> bool:
+        return await self._source.is_open()

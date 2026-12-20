@@ -10,6 +10,7 @@ from decky_ig.application.account_market import (
     RETRY_DELAY,
     AccountMarket,
 )
+from decky_ig.domain.events import CurrencyChanged
 from decky_ig.domain.market import Market
 from decky_ig.infrastructure.cef.account_source import CefAccountCurrency
 from decky_ig.infrastructure.cef.client import CefScriptError, CefTab
@@ -19,14 +20,12 @@ STEAM = CefTab("https://store.steampowered.com/", "ws://y")
 
 
 class Account:
-    closed = 0
-
     def __init__(self, *answers: str | None) -> None:
         self.answers = list(answers)
         self.calls = 0
 
-    async def close(self) -> None:
-        self.closed += 1
+    async def is_open(self) -> bool:
+        return True
 
     async def read(self) -> str | None:
         self.calls += 1
@@ -34,7 +33,9 @@ class Account:
 
 
 def _market(account: Account, clock: FakeClock) -> AccountMarket:
-    return AccountMarket(FixedMarket(currency="EUR", language="fr"), account, clock)
+    return AccountMarket(
+        FixedMarket(currency="EUR", language="fr"), account, clock=clock
+    )
 
 
 def test_the_account_currency_wins_over_the_steam_one() -> None:
@@ -98,3 +99,24 @@ def test_the_cef_source_needs_a_shop_tab() -> None:
 )
 def test_the_cef_source_swallows_transport_failures(error: Exception) -> None:
     assert _run(_source([SHOP], error)[0].read()) is None
+
+
+class Heard:
+    def __init__(self) -> None:
+        self.events: list[object] = []
+
+    def publish(self, event: object) -> None:
+        self.events.append(event)
+
+
+def test_a_currency_change_is_announced_once_per_change() -> None:
+    clock, heard = FakeClock(), Heard()
+    account = Account("GBP", "CAD")
+    market = AccountMarket(
+        FixedMarket(currency="EUR", language="fr"), account, heard, clock
+    )
+    for _ in range(2):
+        _run(market.current())
+    clock.advance(ACCOUNT_TTL + timedelta(seconds=1))
+    _run(market.current())
+    assert heard.events == [CurrencyChanged("GBP"), CurrencyChanged("CAD")]

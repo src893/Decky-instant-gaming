@@ -3,7 +3,7 @@ import re
 import aiohttp
 
 from decky_ig.infrastructure.cef.client import CefScriptError, CefTab
-from decky_ig.infrastructure.cef.contracts import CefTabControl, ScriptSource
+from decky_ig.infrastructure.cef.contracts import CefPort, ScriptSource
 from decky_ig.infrastructure.cef.scripts import Script
 
 SITE_MARKER = "www.instant-gaming.com"
@@ -16,7 +16,7 @@ class CefAccountCurrency:
     Only the three-letter code leaves the page: no cookie, no personal data.
     """
 
-    def __init__(self, client: CefTabControl, scripts: ScriptSource) -> None:
+    def __init__(self, client: CefPort, scripts: ScriptSource) -> None:
         self._client = client
         self._scripts = scripts
 
@@ -30,10 +30,14 @@ class CefAccountCurrency:
             return None
         return code if isinstance(code, str) and CODE.fullmatch(code) else None
 
-    async def close(self) -> None:
-        tab = await self._tab()
-        if tab is not None:
-            await self._client.close_tab(tab)
+    async def is_open(self) -> bool:
+        return await self._tab() is not None
+
+    async def _run(self, tab: CefTab, script: Script) -> object:
+        try:
+            return await self._client.evaluate(tab, self._scripts.build(script))
+        except (CefScriptError, aiohttp.ClientError, TimeoutError):
+            return None
 
     async def _tab(self) -> CefTab | None:
         tabs = await self._client.tabs()

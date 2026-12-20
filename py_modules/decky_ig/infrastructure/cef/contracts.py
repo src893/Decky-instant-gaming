@@ -12,9 +12,5 @@ class CefPort(ScriptRunner, Protocol):
     async def tabs(self) -> list[CefTab]: ...
 
 
-class CefTabControl(CefPort, Protocol):
-    async def close_tab(self, tab: CefTab) -> None: ...
-
-
 class ScriptSource(Protocol):
     def build(self, script: Script, payload: object = None) -> str: ...

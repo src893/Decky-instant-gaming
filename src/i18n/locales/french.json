@@ -16,5 +16,6 @@
   "connectInstantGaming": "Connecter Instant Gaming",
   "accountCurrency": "Devise",
   "accountNotice": "Vous pouvez vous identifier sur Instant Gaming ou non. Identifié, l'état des stocks, les prix et la détection de votre devise sont bien plus précis.",
-  "dismissNotice": "Fermer"
+  "dismissNotice": "Fermer",
+  "openAccountSettings": "Paramètres du compte Instant Gaming"
 }

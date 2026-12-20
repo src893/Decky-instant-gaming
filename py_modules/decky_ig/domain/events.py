@@ -14,6 +14,11 @@ class CacheCleared:
 
 
 @dataclass(frozen=True, slots=True)
+class CurrencyChanged:
+    currency: str
+
+
+@dataclass(frozen=True, slots=True)
 class QuotesResolved:
     requested: int
     resolved: int
