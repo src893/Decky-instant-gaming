@@ -61,11 +61,30 @@ def bridge_key(key: str, candidates: list[str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+VR_ONLY = "vr"
+_AND = re.compile(r"\s+and\s+", re.IGNORECASE)
+
+
+def _without_and(title: str) -> list[str]:
+    """Instant Gaming often drops the conjunction (Might and Magic)."""
+    plain = _AND.sub(" ", title)
+    return [plain] if plain != title else []
+
+
+def _with_vr(title: str) -> list[str]:
+    """Instant Gaming suffixes virtual reality titles (Half-Life: Alyx VR)."""
+    return [f"{title} VR"]
+
+
+_REWRITES = (numeral_variants, _without_and)
+
+
 def candidate_keys(title: str) -> list[str]:
     """Catalog keys worth trying; empty when the title cannot be matched safely."""
     if not is_latin(title):
         return []
     plain = [title, _EDITION.sub("", title)]
-    titles = plain + [v for item in plain for v in numeral_variants(item)]
+    titles = plain + [v for item in plain for fn in _REWRITES for v in fn(item)]
+    titles += _with_vr(plain[0])
     keys = dict.fromkeys(normalize(item) for item in titles)
-    return [key for key in keys if key]
+    return [key for key in keys if key and key != VR_ONLY]

@@ -67,8 +67,8 @@ def test_priced_page_in_stock() -> None:
 
 def test_edition_suffix_is_a_fallback_key() -> None:
     keys = candidate_keys("Gamedec - Definitive Edition")
-    assert keys == ["gamedecdefinitiveedition", "gamedec"]
-    assert candidate_keys("Hades II") == ["hadesii", "hades2"]
+    assert keys == ["gamedecdefinitiveedition", "gamedec", "gamedecdefinitiveeditionvr"]
+    assert candidate_keys("Hades II") == ["hadesii", "hades2", "hadesiivr"]
 
 
 ALERT = "Recevoir un e-mail lors de la remise en stock"

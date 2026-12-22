@@ -174,8 +174,8 @@ def test_plugin_failing_to_start_logs_and_unloads_cleanly(tmp_path: Path) -> Non
     [
         ("Ведьмак 3: Дикая Охота", []),
         ("艾尔登法环", []),
-        ("Ōkami HD", ["okamihd"]),
-        ("Pokémon Légendes", ["pokemonlegendes"]),
+        ("Ōkami HD", ["okamihd", "okamihdvr"]),
+        ("Pokémon Légendes", ["pokemonlegendes", "pokemonlegendesvr"]),
         ("™", []),
     ],
 )
