@@ -128,6 +128,16 @@ test('render shows a dimmed out-of-stock label instead of the price', () => {
   assert.equal(badge.style.opacity, '0.55');
 });
 
+test('render shows a dimmed unavailable label for a game without offer', () => {
+  const window = open();
+  window.document.documentElement.lang = 'fr';
+  const prices = { 1336490: { text: '', inStock: false, unavailable: true } };
+  window.eval(script('render', { logo: LOGO, prices }));
+  const [badge] = badgeOf(window);
+  assert.equal(badge.textContent, 'Indisponible');
+  assert.equal(badge.style.opacity, '0.55');
+});
+
 test('render uses English for the out-of-stock label by default', () => {
   const window = open();
   render(window, '0,00€', false);

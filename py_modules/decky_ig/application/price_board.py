@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
-from decky_ig.domain.models import GameRef, PriceQuote
+from decky_ig.domain.models import GameRef, Offers, PriceQuote
 
 
 class PriceBoard:
@@ -12,7 +12,7 @@ class PriceBoard:
     ) -> None:
         self._clock = clock
         self._ttl = ttl
-        self._quotes: dict[int, PriceQuote] = {}
+        self._quotes: dict[int, PriceQuote | None] = {}
         self._attempted: dict[int, datetime] = {}
 
     def pending(self, games: list[GameRef]) -> list[GameRef]:
@@ -21,11 +21,9 @@ class PriceBoard:
     def record(self, outcomes: dict[int, PriceQuote | None]) -> None:
         now = self._clock()
         self._attempted.update(dict.fromkeys(outcomes, now))
-        self._quotes.update({k: q for k, q in outcomes.items() if q})
-        for app_id in [k for k, q in outcomes.items() if q is None]:
-            self._quotes.pop(app_id, None)
+        self._quotes.update(outcomes)
 
-    def visible(self, games: list[GameRef]) -> dict[int, PriceQuote]:
+    def visible(self, games: list[GameRef]) -> Offers:
         return {
             g.app_id: self._quotes[g.app_id] for g in games if g.app_id in self._quotes
         }

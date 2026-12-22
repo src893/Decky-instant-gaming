@@ -60,6 +60,11 @@ function showPercent(row) {
   if (span.textContent !== text) span.textContent = text;
 }
 
+function labelOf(entry) {
+  if (entry.unavailable) return pageText().unavailable;
+  return entry.inStock ? entry.text : stockLabel();
+}
+
 function badgeKey(text) {
   return `${LAYOUT_VERSION}:${text}`;
 }
@@ -68,7 +73,7 @@ function mount({ row, priceBox }) {
   const entry = payload.prices[appIdOf(row)];
   const current = row.querySelector(`[${BADGE_ATTR}]`);
   if (!entry) return current?.remove();
-  const text = entry.inStock ? entry.text : stockLabel();
+  const text = labelOf(entry);
   showPercent(row);
   if (current?.getAttribute(BADGE_ATTR) === badgeKey(text)) return;
   current?.remove();

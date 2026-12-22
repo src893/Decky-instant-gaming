@@ -94,11 +94,11 @@ def test_board_asks_again_once_the_ttl_has_elapsed() -> None:
     assert 1 in board.visible(games)
 
 
-def test_board_drops_a_quote_that_disappeared_upstream() -> None:
+def test_board_marks_a_game_whose_offer_disappeared_upstream() -> None:
     board, games = _board(FakeClock()), [GameRef(1, "A")]
     board.record({1: PriceQuote("u", Money(100, "EUR"))})
     board.record({1: None})
-    assert board.visible(games) == {}
+    assert board.visible(games) == {1: None}
 
 
 def test_polling_logs_a_failure_streak_only_once(

@@ -8,6 +8,7 @@ from decky_ig.domain.models import (
     CatalogEntry,
     GameRef,
     NameEntry,
+    Offers,
     PriceQuote,
 )
 from decky_ig.domain.settings import Settings
@@ -104,7 +105,7 @@ class WishlistReader(Protocol):
 
 
 class BadgeRenderer(Protocol):
-    async def render(self, quotes: dict[int, PriceQuote]) -> None: ...
+    async def render(self, quotes: Offers) -> None: ...
 
 
 class RefreshInbox(Protocol):

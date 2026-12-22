@@ -1,6 +1,6 @@
 import json
 
-from decky_ig.domain.models import GameRef, PriceQuote
+from decky_ig.domain.models import GameRef, Offers, PriceQuote
 from decky_ig.infrastructure.cef.client import CefTab
 from decky_ig.infrastructure.cef.contracts import CefPort, ScriptSource
 from decky_ig.infrastructure.cef.rows import to_games
@@ -10,7 +10,9 @@ from decky_ig.infrastructure.cef.scroll_scanner import ScrollScanner
 WISHLIST_MARKER = "store.steampowered.com/wishlist"
 
 
-def _to_entry(quote: PriceQuote) -> dict[str, object]:
+def _to_entry(quote: PriceQuote | None) -> dict[str, object]:
+    if quote is None:
+        return {"text": "", "inStock": False, "unavailable": True}
     return {"text": quote.price.format(), "inStock": quote.in_stock}
 
 
@@ -59,7 +61,7 @@ class WishlistPage:
         ids = await self._client.evaluate(tab, self._scripts.build(Script.TAKE_REFRESH))
         return [int(i) for i in ids] if isinstance(ids, list) else []
 
-    async def render(self, quotes: dict[int, PriceQuote]) -> None:
+    async def render(self, quotes: Offers) -> None:
         prices = {str(i): _to_entry(q) for i, q in quotes.items()}
         signature = json.dumps(prices, sort_keys=True)
         if self._memo.is_current(signature, set(quotes)):

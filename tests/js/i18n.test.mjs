@@ -88,7 +88,7 @@ test('the badge and dialog texts cover every language of the QAM', () => {
   const tags = new Set(STEAM_LANGUAGES.map(({ tag }) => tag.toLowerCase().replace(/^nb$/, 'no').replace(/^pt-pt$/, 'pt')));
   assert.deepEqual([...Object.keys(PAGE_TEXT)].sort(), [...tags].sort());
   for (const texts of Object.values(PAGE_TEXT)) {
-    assert.deepEqual(Object.keys(texts), ['outOfStock', 'ask', 'yes', 'no']);
+    assert.deepEqual(Object.keys(texts), ['unavailable', 'outOfStock', 'ask', 'yes', 'no']);
     assert.ok(Object.values(texts).every((text) => text.trim().length > 0));
   }
 });

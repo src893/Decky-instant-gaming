@@ -43,7 +43,8 @@ class WishlistScanner:
         quotes = self._resolver.visible(games)
         if games:
             await self._gateway.render(quotes)
-        report = ScanReport(len(games), len(quotes))
+        matched = sum(quote is not None for quote in quotes.values())
+        report = ScanReport(len(games), matched)
         self._events.publish(ScanFinished(report.total, report.matched))
         return report
 

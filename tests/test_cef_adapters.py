@@ -160,6 +160,12 @@ def test_page_renders_prices_with_the_logo() -> None:
     assert "19,99" in port.expressions[0]
 
 
+def test_page_marks_a_game_without_offer_as_unavailable() -> None:
+    page, port = _page([WISHLIST], {})
+    asyncio.run(page.render({7: None}))
+    assert "'unavailable': True" in port.expressions[0]
+
+
 def test_page_dumps_the_price_block_as_json() -> None:
     page, _ = _page([WISHLIST], {str(Script.DUMP): {"a": "é"}})
     assert asyncio.run(page.dump_price_block()) == '{"a": "é"}'

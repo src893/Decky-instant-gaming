@@ -2,7 +2,7 @@ import asyncio
 
 from decky_ig.application.price_board import PriceBoard
 from decky_ig.application.quote_service import QuoteService
-from decky_ig.domain.models import GameRef, PriceQuote
+from decky_ig.domain.models import GameRef, Offers
 from decky_ig.domain.ports import NameWarmer
 
 BATCH_SIZE = 8
@@ -23,7 +23,7 @@ class BatchResolver:
     def has_pending(self, games: list[GameRef]) -> bool:
         return bool(self._board.pending(games))
 
-    def visible(self, games: list[GameRef]) -> dict[int, PriceQuote]:
+    def visible(self, games: list[GameRef]) -> Offers:
         return self._board.visible(games)
 
     def forget(self, app_ids: list[int]) -> None:

@@ -5,7 +5,7 @@ from decky_ig.application.settings_service import SettingsService
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.market import Market
-from decky_ig.domain.models import GameRef, PriceQuote
+from decky_ig.domain.models import GameRef, Offers, PriceQuote
 from decky_ig.domain.money import Money
 from decky_ig.domain.settings import Settings
 
@@ -42,7 +42,7 @@ class FakeGateway:
     async def read_all_games(self) -> list[GameRef]:
         return self.games
 
-    async def render(self, quotes: dict[int, PriceQuote]) -> None:
+    async def render(self, quotes: Offers) -> None:
         self.rendered.append(set(quotes))
 
     async def dump_price_block(self) -> str:
