@@ -6,6 +6,8 @@ from decky_ig.domain.clock import utc_now
 from decky_ig.domain.models import CacheEntry, GameRef, PricedGame, PriceQuote
 from decky_ig.domain.ports import MarketReader, PriceProvider, QuoteStore
 
+MISS_TTL = timedelta(days=1)
+
 
 class CachingProvider(ReadThroughCache[PricedGame, PriceQuote | None, CacheEntry]):
     """Decorator: serves fresh quotes from the store, tolerating a failing store."""
@@ -48,4 +50,5 @@ class CachingProvider(ReadThroughCache[PricedGame, PriceQuote | None, CacheEntry
         return entry.quote
 
     def _is_fresh(self, entry: CacheEntry) -> bool:
-        return self._clock() - entry.fetched_at < self._ttl()
+        ttl = self._ttl() if entry.quote else max(self._ttl(), MISS_TTL)
+        return self._clock() - entry.fetched_at < ttl

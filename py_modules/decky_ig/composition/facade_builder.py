@@ -30,7 +30,7 @@ class FacadeBuilder:
         database = Database(paths.database)
         store = JsonSettingsStore(paths.settings_file, paths.legacy_settings_file)
         settings = SettingsService(store)
-        quotes = self._quotes(database)
+        quotes = self._quotes(database, self._version)
         bus = EventBus()
         factory = ProviderFactory(database, settings, quotes, bus, self._version)
         return self._wire(settings, quotes, bus, factory)
@@ -57,9 +57,10 @@ class FacadeBuilder:
         )
 
     @staticmethod
-    def _quotes(database: Database) -> SqliteQuoteStore:
+    def _quotes(database: Database, release: str) -> SqliteQuoteStore:
         quotes = SqliteQuoteStore(database, QUOTE_FORMAT)
         quotes.prepare()
+        quotes.forget_misses(release)
         return quotes
 
     @staticmethod

@@ -11,6 +11,8 @@ SELECT = (
 DELETE = "DELETE FROM price_quotes WHERE app_id = ?"
 READ_FORMAT = "SELECT version FROM quote_format WHERE id = 1"
 STAMP_FORMAT = "INSERT OR REPLACE INTO quote_format (id, version) VALUES (1, ?)"
+READ_RELEASE = "SELECT release FROM miss_release WHERE id = 1"
+STAMP_RELEASE = "INSERT OR REPLACE INTO miss_release (id, release) VALUES (1, ?)"
 UPSERT = (
     "INSERT OR REPLACE INTO price_quotes "
     "(app_id, market, url, price_cents, currency, in_stock, fetched_at) "
@@ -44,6 +46,17 @@ class SqliteQuoteStore:
             if row is None or row[0] != self._version:
                 connection.execute("DELETE FROM price_quotes")
                 connection.execute(STAMP_FORMAT, (self._version,))
+
+    def forget_misses(self, release: str) -> None:
+        """Drop the "no offer" entries written by another plugin release.
+
+        A new release may match titles the previous one could not.
+        """
+        with self._database.connect() as connection:
+            row = connection.execute(READ_RELEASE).fetchone()
+            if row is None or row[0] != release:
+                connection.execute("DELETE FROM price_quotes WHERE url IS NULL")
+                connection.execute(STAMP_RELEASE, (release,))
 
     def get(self, app_id: int, market: str) -> CacheEntry | None:
         with self._database.connect() as connection:

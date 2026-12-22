@@ -77,6 +77,20 @@ def test_cache_respects_ttl(tmp_path: Path) -> None:
     assert inner.calls == [1, 1]
 
 
+def test_a_missing_offer_is_kept_longer_than_the_ttl(tmp_path: Path) -> None:
+    clock, inner = FakeClock(), FakeProvider(miss=True)
+    store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
+    provider = CachingProvider(inner, store, lambda: TTL, FixedMarket(), clock)
+    game = GameRef(1, "G1")
+    asyncio.run(provider.find(game))
+    clock.advance(TTL + timedelta(minutes=1))
+    asyncio.run(provider.find(game))
+    assert inner.calls == [1]
+    clock.advance(timedelta(days=1))
+    asyncio.run(provider.find(game))
+    assert inner.calls == [1, 1]
+
+
 def test_clicked_game_is_looked_up_again(tmp_path: Path) -> None:
     provider = FakeProvider()
     watcher, gateway = _watcher(tmp_path, provider, 3)

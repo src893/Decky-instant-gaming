@@ -15,14 +15,17 @@ def make_board(settings: SettingsService) -> PriceBoard:
 
 
 class FakeProvider:
-    def __init__(self, *, fail: bool = False) -> None:
+    def __init__(self, *, fail: bool = False, miss: bool = False) -> None:
         self.calls: list[int] = []
         self.fail = fail
+        self.miss = miss
 
     async def find(self, game: GameRef) -> PriceQuote | None:
         self.calls.append(game.app_id)
         if self.fail:
             raise ProviderUnavailableError
+        if self.miss:
+            return None
         return PriceQuote("https://example.test", Money(game.app_id * 100, "EUR"))
 
 

@@ -83,3 +83,18 @@ def test_quotes_stored_by_another_format_are_dropped(tmp_path: Path) -> None:
     second = SqliteQuoteStore(database, 2)
     second.prepare()
     assert second.get(1, "EUR") is None
+
+
+def test_misses_of_another_release_are_forgotten_but_offers_stay(
+    tmp_path: Path,
+) -> None:
+    store = SqliteQuoteStore(Database(tmp_path / "db.sqlite3"))
+    store.prepare()
+    store.forget_misses("1.3.0")
+    store.put(1, CacheEntry(None, NOW, "EUR"))
+    store.put(2, CacheEntry(PriceQuote("u", Money(1499, "EUR")), NOW, "EUR"))
+    store.forget_misses("1.3.0")
+    assert store.get(1, "EUR") is not None
+    store.forget_misses("1.3.1")
+    assert store.get(1, "EUR") is None
+    assert store.get(2, "EUR") is not None

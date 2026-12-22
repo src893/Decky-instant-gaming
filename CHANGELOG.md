@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - An "Unavailable" badge on wishlist games that have no Instant Gaming offer, so now a missing price is never mistaken for a failed scan.
 
 ### Fixed
+- Games without an Instant Gaming offer are no longer stuck as "unavailable" after an update: those results are forgotten once when a new plugin release is installed, so improved title matching applies immediately. They are otherwise remembered for at least 24 hours, so a game that isn't on Instant Gaming catalog isn't searched again on every scan.
 - Wishlist games whose Steam title uses roman numerals (or the reverse) are matched against Instant Gaming catalog again: after the exact title and its edition-less form, the title is retried with numerals rewritten. A lone I, V or X only counts as a numeral at the end of a title. Titles are also retried without the word "and" (`Heroes of Might and Magic` is `Heroes of Might Magic` on Instant Gaming) and alse with a VR suffix (`Half-Life: Alyx` is `Half-Life: Alyx VR`).
 
 ## [1.3.0] - 2026-12-20
