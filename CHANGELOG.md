@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Wishlist games whose Steam title uses roman numerals (or the reverse) are matched against Instant Gaming catalog again: after the exact title and its edition-less form, the title is retried with numerals rewritten. A lone I, V or X only counts as a numeral at the end of a title.
+
 ## [1.3.0] - 2026-12-20
 
 ### Fixed

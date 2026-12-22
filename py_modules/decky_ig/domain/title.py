@@ -1,6 +1,8 @@
 import re
 import unicodedata
 
+from decky_ig.domain.numerals import numeral_variants
+
 _ACCENT_GROUPS = {
     "a": "àáâãäå",
     "c": "ç",
@@ -63,5 +65,7 @@ def candidate_keys(title: str) -> list[str]:
     """Catalog keys worth trying; empty when the title cannot be matched safely."""
     if not is_latin(title):
         return []
-    keys = dict.fromkeys([normalize(title), normalize(_EDITION.sub("", title))])
+    plain = [title, _EDITION.sub("", title)]
+    titles = plain + [v for item in plain for v in numeral_variants(item)]
+    keys = dict.fromkeys(normalize(item) for item in titles)
     return [key for key in keys if key]
