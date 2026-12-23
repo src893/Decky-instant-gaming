@@ -3,10 +3,11 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from decky_ig.domain.currency import convert
+from decky_ig.domain.market import Currency
 from decky_ig.domain.money import Money
 
 PAGE_CURRENCY = re.compile(r'itemprop="priceCurrency"\s+content="([A-Z]{3})"')
-ASSUMED_CURRENCY = "EUR"  # Instant Gaming prices (and rates) are euro-based
+ASSUMED_CURRENCY = Currency.EUR  # Instant Gaming prices (and rates) are euro-based
 RATES_MARKER = "window.currencies = "
 DECODER = json.JSONDecoder()
 

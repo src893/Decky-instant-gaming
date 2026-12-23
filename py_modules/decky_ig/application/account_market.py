@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 from decky_ig.domain.clock import Clock, utc_now
 from decky_ig.domain.events import CurrencyChanged, NoEvents
-from decky_ig.domain.market import SUPPORTED_CURRENCIES, Market
+from decky_ig.domain.market import Currency, Market, supported_currency
 from decky_ig.domain.ports import AccountCurrencySource, EventPublisher, MarketReader
 
 LOG = logging.getLogger(__name__)
@@ -31,8 +31,8 @@ class AccountMarket:
         self._source = source
         self._clock = clock
         self._events = events or NoEvents()
-        self._announced: str | None = None
-        self._code: str | None = None
+        self._announced: Currency | None = None
+        self._code: Currency | None = None
         self._expires = NEVER
 
     async def current(self) -> Market:
@@ -42,19 +42,19 @@ class AccountMarket:
         self._announce(market.currency)
         return market
 
-    def _announce(self, currency: str) -> None:
+    def _announce(self, currency: Currency) -> None:
         if currency != self._announced:
             self._announced = currency
             self._events.publish(CurrencyChanged(currency))
 
-    async def code(self) -> str | None:
+    async def code(self) -> Currency | None:
         if self._clock() >= self._expires:
             await self.refresh()
         return self._code
 
-    async def refresh(self) -> str | None:
+    async def refresh(self) -> Currency | None:
         found = await self._source.read()
-        valid = found if found in SUPPORTED_CURRENCIES else None
+        valid = supported_currency(found)
         self._expires = self._clock() + (ACCOUNT_TTL if valid else RETRY_DELAY)
         if valid and valid != self._code:
             LOG.info("market: account currency %s", valid)

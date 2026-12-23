@@ -1,9 +1,17 @@
 from dataclasses import dataclass
 
+from decky_ig.domain.market import Currency
+
 CENTS_PER_UNIT = 100
-SYMBOLS = {"EUR": "€"}
+SYMBOLS: dict[str, str] = {Currency.EUR: "€"}
 # Currencies written like "$12.34"; every other one is "12,34 CODE" (or "12,34€").
-PREFIX_SYMBOLS = {"USD": "$", "GBP": "£", "CAD": "C$", "AUD": "A$", "BRL": "R$"}
+PREFIX_SYMBOLS: dict[str, str] = {
+    Currency.USD: "$",
+    Currency.GBP: "£",
+    Currency.CAD: "C$",
+    Currency.AUD: "A$",
+    Currency.BRL: "R$",
+}
 
 
 @dataclass(frozen=True, slots=True)

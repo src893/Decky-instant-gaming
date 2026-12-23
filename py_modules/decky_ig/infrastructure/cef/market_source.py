@@ -2,14 +2,14 @@ import re
 
 import aiohttp
 
-from decky_ig.domain.market import SteamLocale
+from decky_ig.domain.market import SteamLanguage, SteamLocale
 from decky_ig.infrastructure.cef.client import CefScriptError, CefTab
 from decky_ig.infrastructure.cef.contracts import CefPort, ScriptSource
 from decky_ig.infrastructure.cef.scripts import Script
 
 STORE_MARKER = "store.steampowered.com"
 COUNTRY = re.compile(r"[A-Z]{2}")
-DEFAULT_LANGUAGE = "english"
+DEFAULT_LANGUAGE = SteamLanguage.ENGLISH
 
 
 def _to_locale(report: object) -> SteamLocale | None:

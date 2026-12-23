@@ -1,60 +1,94 @@
 """Where the player is: the language of the site and the currency of the prices."""
 
 from dataclasses import dataclass
+from enum import StrEnum
+
+
+class SteamLanguage(StrEnum):
+
+    ENGLISH = "english"
+    FRENCH = "french"
+    GERMAN = "german"
+    SPANISH = "spanish"
+    LATAM = "latam"
+    ITALIAN = "italian"
+    PORTUGUESE = "portuguese"
+    BRAZILIAN = "brazilian"
+    DANISH = "danish"
+    DUTCH = "dutch"
+    POLISH = "polish"
+
+
+class SiteLanguage(StrEnum):
+
+    EN = "en"
+    FR = "fr"
+    DE = "de"
+    ES = "es"
+    IT = "it"
+    PT = "pt"
+    BR = "br"
+    DA = "da"
+    NL = "nl"
+    PL = "pl"
+
+
+class Currency(StrEnum):
+    """ISO codes of the currencies Steam prices in; JPY is not offered by the site."""
+
+    EUR = "EUR"
+    USD = "USD"
+    GBP = "GBP"
+    DKK = "DKK"
+    CHF = "CHF"
+    BRL = "BRL"
+    CAD = "CAD"
+    RSD = "RSD"
+    CZK = "CZK"
+    AUD = "AUD"
+    SEK = "SEK"
+    PLN = "PLN"
+    NOK = "NOK"
+    AED = "AED"
+    JPY = "JPY"
+
 
 SITE_LANGUAGES = {
-    "english": "en",
-    "french": "fr",
-    "german": "de",
-    "spanish": "es",
-    "latam": "es",
-    "italian": "it",
-    "portuguese": "pt",
-    "brazilian": "br",
-    "danish": "da",
-    "dutch": "nl",
-    "polish": "pl",
+    SteamLanguage.ENGLISH: SiteLanguage.EN,
+    SteamLanguage.FRENCH: SiteLanguage.FR,
+    SteamLanguage.GERMAN: SiteLanguage.DE,
+    SteamLanguage.SPANISH: SiteLanguage.ES,
+    SteamLanguage.LATAM: SiteLanguage.ES,
+    SteamLanguage.ITALIAN: SiteLanguage.IT,
+    SteamLanguage.PORTUGUESE: SiteLanguage.PT,
+    SteamLanguage.BRAZILIAN: SiteLanguage.BR,
+    SteamLanguage.DANISH: SiteLanguage.DA,
+    SteamLanguage.DUTCH: SiteLanguage.NL,
+    SteamLanguage.POLISH: SiteLanguage.PL,
 }
-DEFAULT_LANGUAGE = "en"
-SUPPORTED_CURRENCIES = frozenset(
-    {
-        "EUR",
-        "USD",
-        "GBP",
-        "DKK",
-        "CHF",
-        "BRL",
-        "CAD",
-        "RSD",
-        "CZK",
-        "AUD",
-        "SEK",
-        "PLN",
-        "NOK",
-        "AED",
-    }
-)
-DEFAULT_CURRENCY = "USD"
-# Currency Steam prices a country in. The first block was measured on a Steam
-# Deck (store browse service); the euro block is every euro-zone member.
+DEFAULT_LANGUAGE = SiteLanguage.EN
+SUPPORTED_CURRENCIES = frozenset(Currency) - {Currency.JPY}
+DEFAULT_CURRENCY = Currency.USD
+# Currency Steam prices a country in. The first block was measured on store; the euro block is every euro-zone member.
 COUNTRY_CURRENCIES = {
     **dict.fromkeys(
-        ("FR", "DE", "ES", "IT", "NL", "BE", "SE", "DK", "CZ", "RS"), "EUR"
+        ("FR", "DE", "ES", "IT", "NL", "BE", "SE", "DK", "CZ", "RS"), Currency.EUR
     ),
     **dict.fromkeys(
-        ("AT", "IE", "PT", "FI", "GR", "LU", "SK", "SI", "EE", "LV", "LT"), "EUR"
+        ("AT", "IE", "PT", "FI", "GR", "LU", "SK", "SI", "EE", "LV", "LT"),
+        Currency.EUR,
     ),
-    **dict.fromkeys(("MT", "CY", "HR"), "EUR"),
-    "US": "USD",
-    "CA": "CAD",
-    "AU": "AUD",
-    "GB": "GBP",
-    "PL": "PLN",
-    "NO": "NOK",
-    "CH": "CHF",
-    "BR": "BRL",
-    "AE": "AED",
-    "JP": "JPY",
+    **dict.fromkeys(("MT", "CY", "HR"), Currency.EUR),
+    "US": Currency.USD,
+    "CA": Currency.CAD,
+    "AU": Currency.AUD,
+    "GB": Currency.GBP,
+    "PL": Currency.PLN,
+    "NO": Currency.NOK,
+    "CH": Currency.CHF,
+    "BR": Currency.BRL,
+    "AE": Currency.AED,
+    "JP": Currency.JPY,
 }
 
 
@@ -66,20 +100,37 @@ class SteamLocale:
     steam_language: str
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, repr=False)
 class Market:
-    language: str
+    language: SiteLanguage
     country: str | None
-    currency: str
+    currency: Currency
+
+    def __repr__(self) -> str:
+        return (
+            f"Market(language={self.language.value!r}, country={self.country!r}, "
+            f"currency={self.currency.value!r})"
+        )
 
 
 DEFAULT_MARKET = Market(DEFAULT_LANGUAGE, None, DEFAULT_CURRENCY)
 
 
-def site_language(steam_language: str) -> str:
-    return SITE_LANGUAGES.get(steam_language.lower(), DEFAULT_LANGUAGE)
+def site_language(steam_language: str) -> SiteLanguage:
+    try:
+        return SITE_LANGUAGES[SteamLanguage(steam_language.lower())]
+    except (KeyError, ValueError):
+        return DEFAULT_LANGUAGE
 
 
-def effective_currency(code: str | None) -> str:
-    """The currency to show: the player's own, or dollars if the site lacks it."""
-    return code if code in SUPPORTED_CURRENCIES else DEFAULT_CURRENCY
+def supported_currency(code: str | None) -> Currency | None:
+    try:
+        currency = Currency(code or "")
+    except ValueError:
+        return None
+    return currency if currency in SUPPORTED_CURRENCIES else None
+
+
+def effective_currency(code: str | None) -> Currency:
+    """The currency to show."""
+    return supported_currency(code) or DEFAULT_CURRENCY

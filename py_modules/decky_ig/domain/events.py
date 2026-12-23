@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from decky_ig.domain.market import Currency
+
 
 @dataclass(frozen=True, slots=True)
 class CatalogRefreshed:
@@ -15,7 +17,7 @@ class CacheCleared:
 
 @dataclass(frozen=True, slots=True)
 class CurrencyChanged:
-    currency: str
+    currency: Currency
 
 
 @dataclass(frozen=True, slots=True)

@@ -12,6 +12,7 @@ from tests.memory_stores import MemoryQuotes
 
 from decky_ig.application.caching_provider import CachingProvider
 from decky_ig.domain.currency import convert
+from decky_ig.domain.market import Currency
 from decky_ig.domain.models import CacheEntry, GameRef, PriceQuote
 from decky_ig.domain.money import Money
 from decky_ig.domain.ports import PriceProvider
@@ -111,12 +112,12 @@ def _provider(
 
 
 def test_quotes_are_cached_per_currency() -> None:
-    inner, store, market = Inner(), MemoryQuotes(), FixedMarket("EUR")
+    inner, store, market = Inner(), MemoryQuotes(), FixedMarket(Currency.EUR)
     provider, game = _provider(inner, store, market), GameRef(1, "A")
     asyncio.run(provider.find(game))
     asyncio.run(provider.find(game))
     assert inner.calls == 1
-    market.currency = "USD"
+    market.currency = Currency.USD
     asyncio.run(provider.find(game))
     assert inner.calls == 2
     assert store.get(1, "EUR") is not None

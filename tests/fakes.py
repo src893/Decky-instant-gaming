@@ -4,7 +4,7 @@ from decky_ig.application.price_board import PriceBoard
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.errors import ProviderUnavailableError
-from decky_ig.domain.market import Market
+from decky_ig.domain.market import Currency, Market, SiteLanguage
 from decky_ig.domain.models import GameRef, Offers, PriceQuote
 from decky_ig.domain.money import Money
 from decky_ig.domain.settings import Settings
@@ -77,7 +77,11 @@ class FakeClock:
 class FixedMarket:
     """A market reader that always answers the same market."""
 
-    def __init__(self, currency: str = "EUR", language: str = "fr") -> None:
+    def __init__(
+        self,
+        currency: Currency = Currency.EUR,
+        language: SiteLanguage = SiteLanguage.FR,
+    ) -> None:
         self.currency = currency
         self.language = language
 
@@ -94,10 +98,10 @@ class FakeSession:
         self.refreshes = 0
         self.polls = 0
 
-    async def code(self) -> str | None:
-        return "GBP" if self.refreshes >= self.signs_in_after else None
+    async def code(self) -> Currency | None:
+        return Currency.GBP if self.refreshes >= self.signs_in_after else None
 
-    async def refresh(self) -> str | None:
+    async def refresh(self) -> Currency | None:
         self.refreshes += 1
         return await self.code()
 

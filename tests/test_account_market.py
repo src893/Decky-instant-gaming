@@ -11,7 +11,8 @@ from decky_ig.application.account_market import (
     AccountMarket,
 )
 from decky_ig.domain.events import CurrencyChanged
-from decky_ig.domain.market import Market
+from decky_ig.domain.market import Currency, Market, SiteLanguage
+from decky_ig.domain.ports import EventPublisher
 from decky_ig.infrastructure.cef.account_source import CefAccountCurrency
 from decky_ig.infrastructure.cef.client import CefScriptError, CefTab
 
@@ -32,20 +33,25 @@ class Account:
         return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
 
 
-def _market(account: Account, clock: FakeClock) -> AccountMarket:
+def _market(
+    account: Account, clock: FakeClock, events: EventPublisher | None = None
+) -> AccountMarket:
     return AccountMarket(
-        FixedMarket(currency="EUR", language="fr"), account, clock=clock
+        FixedMarket(currency=Currency.EUR, language=SiteLanguage.FR),
+        account,
+        events,
+        clock,
     )
 
 
 def test_the_account_currency_wins_over_the_steam_one() -> None:
     market = _market(Account("GBP"), FakeClock())
-    assert _run(market.current()) == Market("fr", "FR", "GBP")
+    assert _run(market.current()) == Market(SiteLanguage.FR, "FR", Currency.GBP)
 
 
 def test_without_an_account_the_wrapped_market_is_unchanged() -> None:
     market = _market(Account(None), FakeClock())
-    assert _run(market.current()) == Market("fr", "FR", "EUR")
+    assert _run(market.current()) == Market(SiteLanguage.FR, "FR", Currency.EUR)
 
 
 def test_an_unsupported_account_currency_is_ignored() -> None:
@@ -112,11 +118,12 @@ class Heard:
 def test_a_currency_change_is_announced_once_per_change() -> None:
     clock, heard = FakeClock(), Heard()
     account = Account("GBP", "CAD")
-    market = AccountMarket(
-        FixedMarket(currency="EUR", language="fr"), account, heard, clock
-    )
+    market = _market(account, clock, heard)
     for _ in range(2):
         _run(market.current())
     clock.advance(ACCOUNT_TTL + timedelta(seconds=1))
     _run(market.current())
-    assert heard.events == [CurrencyChanged("GBP"), CurrencyChanged("CAD")]
+    assert heard.events == [
+        CurrencyChanged(Currency.GBP),
+        CurrencyChanged(Currency.CAD),
+    ]

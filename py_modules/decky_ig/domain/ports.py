@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
-from decky_ig.domain.market import Market, SteamLocale
+from decky_ig.domain.market import Currency, Market, SteamLocale
 from decky_ig.domain.models import (
     CacheEntry,
     CatalogEntry,
@@ -49,9 +49,9 @@ class AccountCurrencySource(Protocol):
 
 
 class AccountSession(Protocol):
-    async def code(self) -> str | None: ...
+    async def code(self) -> Currency | None: ...
 
-    async def refresh(self) -> str | None: ...
+    async def refresh(self) -> Currency | None: ...
 
     async def is_open(self) -> bool: ...
 

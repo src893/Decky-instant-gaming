@@ -3,7 +3,7 @@ import asyncio
 import pytest
 from tests.fakes import FixedMarket
 
-from decky_ig.domain.market import DEFAULT_MARKET
+from decky_ig.domain.market import DEFAULT_MARKET, SiteLanguage
 from decky_ig.domain.models import GameRef
 from decky_ig.infrastructure.instant_gaming.locale import localize
 from decky_ig.infrastructure.instant_gaming.provider import InstantGamingProvider
@@ -28,21 +28,23 @@ class Pages:
         return '<meta itemprop="price" content="10.00">'
 
 
-@pytest.mark.parametrize("language", ["en", "de", "pl", "fr"])
-def test_localize_swaps_the_language_segment(language: str) -> None:
+@pytest.mark.parametrize(
+    "language", [SiteLanguage.EN, SiteLanguage.DE, SiteLanguage.PL, SiteLanguage.FR]
+)
+def test_localize_swaps_the_language_segment(language: SiteLanguage) -> None:
     result = localize(URL, language)
     assert result == URL.replace("/fr/", f"/{language}/")
 
 
 def test_localize_leaves_other_urls_alone() -> None:
     other = "https://www.instant-gaming.com/sitemap_ig.xml"
-    assert localize(other, "en") == other
+    assert localize(other, SiteLanguage.EN) == other
 
 
 def test_fetches_in_the_players_language_and_keeps_the_canonical_url() -> None:
     pages = Pages()
     provider = InstantGamingProvider(
-        Catalog(), pages, market=FixedMarket(language="de")
+        Catalog(), pages, market=FixedMarket(language=SiteLanguage.DE)
     )
     quote = asyncio.run(provider.find(GameRef(1, "Elden Ring")))
     assert pages.asked == [URL.replace("/fr/", "/de/")]

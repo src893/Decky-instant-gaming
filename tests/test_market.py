@@ -19,10 +19,13 @@ from decky_ig.application.market_resolver import (
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.market import (
     DEFAULT_MARKET,
+    Currency,
     Market,
+    SiteLanguage,
     SteamLocale,
     effective_currency,
     site_language,
+    supported_currency,
 )
 from decky_ig.infrastructure.cef.client import CefScriptError, CefTab
 from decky_ig.infrastructure.cef.market_source import CefMarketSource
@@ -96,7 +99,7 @@ def test_resolver_reads_and_caches_until_the_ttl() -> None:
     clock = FakeClock()
     source = Source(SteamLocale("CA", "english"))
     resolver = _resolver(source, "CAD", clock)
-    assert _run(resolver.current()) == Market("en", "CA", "CAD")
+    assert _run(resolver.current()) == Market(SiteLanguage.EN, "CA", Currency.CAD)
     _run(resolver.current())
     assert source.calls == 1
     clock.advance(MARKET_TTL + timedelta(seconds=1))
@@ -106,7 +109,7 @@ def test_resolver_reads_and_caches_until_the_ttl() -> None:
 
 def test_resolver_uses_dollars_for_an_unsupported_currency() -> None:
     resolver = _resolver(Source(SteamLocale("JP", "japanese")), "JPY", FakeClock())
-    assert _run(resolver.current()) == Market("en", "JP", "USD")
+    assert _run(resolver.current()) == Market(SiteLanguage.EN, "JP", Currency.USD)
 
 
 @pytest.mark.parametrize("failure", [None, ProviderUnavailableError("x")])
@@ -215,7 +218,7 @@ def test_resolver_logs_the_first_read_even_when_it_equals_the_default(
 ) -> None:
     caplog.set_level("INFO")
     resolver = _resolver(Source(SteamLocale("FR", "english")), "EUR", FakeClock())
-    assert _run(resolver.current()) == Market("en", "FR", "EUR")
+    assert _run(resolver.current()) == Market(SiteLanguage.EN, "FR", Currency.EUR)
     assert "market: Market(language='en', country='FR', currency='EUR')" in caplog.text
 
 
@@ -228,4 +231,10 @@ def test_resolver_logs_when_the_market_cannot_be_read(
 
 
 def test_the_fallback_market_claims_no_country() -> None:
-    assert Market("en", None, "USD") == DEFAULT_MARKET
+    assert Market(SiteLanguage.EN, None, Currency.USD) == DEFAULT_MARKET
+
+
+@pytest.mark.parametrize("code", [None, "", "JPY", "XYZ"])
+def test_a_currency_the_site_lacks_is_not_supported(code: str | None) -> None:
+    assert supported_currency(code) is None
+    assert effective_currency(code) is Currency.USD

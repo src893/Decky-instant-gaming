@@ -1,13 +1,14 @@
 import json
 from collections.abc import Iterator, Sequence
 
+from decky_ig.domain.market import SteamLanguage
 from decky_ig.infrastructure.http_session import LazySession
 from decky_ig.infrastructure.instant_gaming.rate_limiter import RateLimiter
 from decky_ig.infrastructure.steam.json_api import get_json
 
 GET_ITEMS = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/"
 CHUNK_SIZE = 50
-CONTEXT = {"language": "english", "country_code": "US"}
+CONTEXT = {"language": SteamLanguage.ENGLISH, "country_code": "US"}
 
 
 def _chunks(app_ids: Sequence[int]) -> Iterator[list[int]]:

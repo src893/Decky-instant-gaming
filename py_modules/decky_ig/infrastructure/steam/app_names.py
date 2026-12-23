@@ -1,3 +1,4 @@
+from decky_ig.domain.market import SteamLanguage
 from decky_ig.infrastructure.http_session import LazySession
 from decky_ig.infrastructure.instant_gaming.rate_limiter import RateLimiter
 from decky_ig.infrastructure.steam.json_api import get_json
@@ -23,6 +24,6 @@ class SteamAppNames:
 
     async def english_name(self, app_id: int) -> str | None:
         await self._limiter.wait()
-        params = {"appids": str(app_id), "l": "english", "filters": "basic"}
+        params = {"appids": str(app_id), "l": SteamLanguage.ENGLISH, "filters": "basic"}
         payload = await get_json(self._session, APP_DETAILS, params, str(app_id))
         return _name_of(payload, app_id)
