@@ -2,7 +2,10 @@ name: commits
 
 # The title and every commit of a pull request must be named `type/scope: Subject`
 # (version bumps `Bump to X.Y.Z` and merge commits are exempt).
+# Commits pushed straight to main are checked too, so a bad name turns the CI red.
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
@@ -12,6 +15,7 @@ permissions:
 jobs:
   title:
     # A squash merge reuses the title as the commit message.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,6 +37,6 @@ jobs:
           persist-credentials: false
       - name: Check the commit messages
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 tools/check_commit.py --range "$BASE..$HEAD"
