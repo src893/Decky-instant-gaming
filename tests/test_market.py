@@ -19,11 +19,13 @@ from decky_ig.application.market_resolver import (
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.market import (
     DEFAULT_MARKET,
+    Country,
     Currency,
     Market,
     SiteLanguage,
     SteamLocale,
     effective_currency,
+    known_country,
     site_language,
     supported_currency,
 )
@@ -99,7 +101,9 @@ def test_resolver_reads_and_caches_until_the_ttl() -> None:
     clock = FakeClock()
     source = Source(SteamLocale("CA", "english"))
     resolver = _resolver(source, "CAD", clock)
-    assert _run(resolver.current()) == Market(SiteLanguage.EN, "CA", Currency.CAD)
+    assert _run(resolver.current()) == Market(
+        SiteLanguage.EN, Country.CANADA, Currency.CAD
+    )
     _run(resolver.current())
     assert source.calls == 1
     clock.advance(MARKET_TTL + timedelta(seconds=1))
@@ -109,7 +113,9 @@ def test_resolver_reads_and_caches_until_the_ttl() -> None:
 
 def test_resolver_uses_dollars_for_an_unsupported_currency() -> None:
     resolver = _resolver(Source(SteamLocale("JP", "japanese")), "JPY", FakeClock())
-    assert _run(resolver.current()) == Market(SiteLanguage.EN, "JP", Currency.USD)
+    assert _run(resolver.current()) == Market(
+        SiteLanguage.EN, Country.JAPAN, Currency.USD
+    )
 
 
 @pytest.mark.parametrize("failure", [None, ProviderUnavailableError("x")])
@@ -218,7 +224,9 @@ def test_resolver_logs_the_first_read_even_when_it_equals_the_default(
 ) -> None:
     caplog.set_level("INFO")
     resolver = _resolver(Source(SteamLocale("FR", "english")), "EUR", FakeClock())
-    assert _run(resolver.current()) == Market(SiteLanguage.EN, "FR", Currency.EUR)
+    assert _run(resolver.current()) == Market(
+        SiteLanguage.EN, Country.FRANCE, Currency.EUR
+    )
     assert "market: Market(language='en', country='FR', currency='EUR')" in caplog.text
 
 
@@ -238,3 +246,10 @@ def test_the_fallback_market_claims_no_country() -> None:
 def test_a_currency_the_site_lacks_is_not_supported(code: str | None) -> None:
     assert supported_currency(code) is None
     assert effective_currency(code) is Currency.USD
+
+
+def test_a_country_outside_the_table_is_kept_out_of_the_market() -> None:
+    resolver = _resolver(Source(SteamLocale("KR", "english")), "KRW", FakeClock())
+    assert _run(resolver.current()) == Market(SiteLanguage.EN, None, Currency.USD)
+    assert known_country("KR") is None
+    assert known_country("FR") is Country.FRANCE

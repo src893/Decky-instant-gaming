@@ -8,6 +8,7 @@ from decky_ig.domain.market import (
     DEFAULT_MARKET,
     Market,
     effective_currency,
+    known_country,
     site_language,
 )
 from decky_ig.domain.ports import CountryCurrencies, MarketSource
@@ -22,7 +23,8 @@ class StaticCurrencies:
     """Countries whose Steam currency is already known."""
 
     async def currency_of(self, country: str) -> str | None:
-        return COUNTRY_CURRENCIES.get(country)
+        known = known_country(country)
+        return COUNTRY_CURRENCIES.get(known) if known else None
 
 
 class CurrencyChain:
@@ -78,6 +80,6 @@ class MarketResolver:
             return None
         return Market(
             site_language(locale.steam_language),
-            locale.country,
+            known_country(locale.country),
             effective_currency(code),
         )

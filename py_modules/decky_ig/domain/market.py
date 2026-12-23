@@ -5,7 +5,6 @@ from enum import StrEnum
 
 
 class SteamLanguage(StrEnum):
-
     ENGLISH = "english"
     FRENCH = "french"
     GERMAN = "german"
@@ -20,7 +19,6 @@ class SteamLanguage(StrEnum):
 
 
 class SiteLanguage(StrEnum):
-
     EN = "en"
     FR = "fr"
     DE = "de"
@@ -69,26 +67,93 @@ SITE_LANGUAGES = {
 DEFAULT_LANGUAGE = SiteLanguage.EN
 SUPPORTED_CURRENCIES = frozenset(Currency) - {Currency.JPY}
 DEFAULT_CURRENCY = Currency.USD
-# Currency Steam prices a country in. The first block was measured on store; the euro block is every euro-zone member.
+
+
+class Country(StrEnum):
+    FRANCE = "FR"
+    GERMANY = "DE"
+    SPAIN = "ES"
+    ITALY = "IT"
+    NETHERLANDS = "NL"
+    BELGIUM = "BE"
+    SWEDEN = "SE"
+    DENMARK = "DK"
+    CZECHIA = "CZ"
+    SERBIA = "RS"
+    AUSTRIA = "AT"
+    IRELAND = "IE"
+    PORTUGAL = "PT"
+    FINLAND = "FI"
+    GREECE = "GR"
+    LUXEMBOURG = "LU"
+    SLOVAKIA = "SK"
+    SLOVENIA = "SI"
+    ESTONIA = "EE"
+    LATVIA = "LV"
+    LITHUANIA = "LT"
+    MALTA = "MT"
+    CYPRUS = "CY"
+    CROATIA = "HR"
+    UNITED_STATES = "US"
+    CANADA = "CA"
+    AUSTRALIA = "AU"
+    UNITED_KINGDOM = "GB"
+    POLAND = "PL"
+    NORWAY = "NO"
+    SWITZERLAND = "CH"
+    BRAZIL = "BR"
+    UNITED_ARAB_EMIRATES = "AE"
+    JAPAN = "JP"
+
+
+# Currency Steam prices a country in. The first block was measured on store;
+# The euro block is every euro-zone member.
 COUNTRY_CURRENCIES = {
     **dict.fromkeys(
-        ("FR", "DE", "ES", "IT", "NL", "BE", "SE", "DK", "CZ", "RS"), Currency.EUR
-    ),
-    **dict.fromkeys(
-        ("AT", "IE", "PT", "FI", "GR", "LU", "SK", "SI", "EE", "LV", "LT"),
+        (
+            Country.FRANCE,
+            Country.GERMANY,
+            Country.SPAIN,
+            Country.ITALY,
+            Country.NETHERLANDS,
+            Country.BELGIUM,
+            Country.SWEDEN,
+            Country.DENMARK,
+            Country.CZECHIA,
+            Country.SERBIA,
+        ),
         Currency.EUR,
     ),
-    **dict.fromkeys(("MT", "CY", "HR"), Currency.EUR),
-    "US": Currency.USD,
-    "CA": Currency.CAD,
-    "AU": Currency.AUD,
-    "GB": Currency.GBP,
-    "PL": Currency.PLN,
-    "NO": Currency.NOK,
-    "CH": Currency.CHF,
-    "BR": Currency.BRL,
-    "AE": Currency.AED,
-    "JP": Currency.JPY,
+    **dict.fromkeys(
+        (
+            Country.AUSTRIA,
+            Country.IRELAND,
+            Country.PORTUGAL,
+            Country.FINLAND,
+            Country.GREECE,
+            Country.LUXEMBOURG,
+            Country.SLOVAKIA,
+            Country.SLOVENIA,
+            Country.ESTONIA,
+            Country.LATVIA,
+            Country.LITHUANIA,
+        ),
+        Currency.EUR,
+    ),
+    **dict.fromkeys(
+        (Country.MALTA, Country.CYPRUS, Country.CROATIA),
+        Currency.EUR,
+    ),
+    Country.UNITED_STATES: Currency.USD,
+    Country.CANADA: Currency.CAD,
+    Country.AUSTRALIA: Currency.AUD,
+    Country.UNITED_KINGDOM: Currency.GBP,
+    Country.POLAND: Currency.PLN,
+    Country.NORWAY: Currency.NOK,
+    Country.SWITZERLAND: Currency.CHF,
+    Country.BRAZIL: Currency.BRL,
+    Country.UNITED_ARAB_EMIRATES: Currency.AED,
+    Country.JAPAN: Currency.JPY,
 }
 
 
@@ -103,12 +168,13 @@ class SteamLocale:
 @dataclass(frozen=True, slots=True, repr=False)
 class Market:
     language: SiteLanguage
-    country: str | None
+    country: Country | None
     currency: Currency
 
     def __repr__(self) -> str:
         return (
-            f"Market(language={self.language.value!r}, country={self.country!r}, "
+            f"Market(language={self.language.value!r}, "
+            f"country={self.country and self.country.value!r}, "
             f"currency={self.currency.value!r})"
         )
 
@@ -134,3 +200,11 @@ def supported_currency(code: str | None) -> Currency | None:
 def effective_currency(code: str | None) -> Currency:
     """The currency to show."""
     return supported_currency(code) or DEFAULT_CURRENCY
+
+
+def known_country(code: str) -> Country | None:
+    """The country of a code, or None when its currency is not known upfront."""
+    try:
+        return Country(code)
+    except ValueError:
+        return None

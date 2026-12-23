@@ -4,7 +4,7 @@ from decky_ig.application.price_board import PriceBoard
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.errors import ProviderUnavailableError
-from decky_ig.domain.market import Currency, Market, SiteLanguage
+from decky_ig.domain.market import Country, Currency, Market, SiteLanguage
 from decky_ig.domain.models import GameRef, Offers, PriceQuote
 from decky_ig.domain.money import Money
 from decky_ig.domain.settings import Settings
@@ -86,7 +86,7 @@ class FixedMarket:
         self.language = language
 
     async def current(self) -> Market:
-        return Market(self.language, "FR", self.currency)
+        return Market(self.language, Country.FRANCE, self.currency)
 
 
 class FakeSession:

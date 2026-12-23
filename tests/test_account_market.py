@@ -11,7 +11,7 @@ from decky_ig.application.account_market import (
     AccountMarket,
 )
 from decky_ig.domain.events import CurrencyChanged
-from decky_ig.domain.market import Currency, Market, SiteLanguage
+from decky_ig.domain.market import Country, Currency, Market, SiteLanguage
 from decky_ig.domain.ports import EventPublisher
 from decky_ig.infrastructure.cef.account_source import CefAccountCurrency
 from decky_ig.infrastructure.cef.client import CefScriptError, CefTab
@@ -46,12 +46,16 @@ def _market(
 
 def test_the_account_currency_wins_over_the_steam_one() -> None:
     market = _market(Account("GBP"), FakeClock())
-    assert _run(market.current()) == Market(SiteLanguage.FR, "FR", Currency.GBP)
+    assert _run(market.current()) == Market(
+        SiteLanguage.FR, Country.FRANCE, Currency.GBP
+    )
 
 
 def test_without_an_account_the_wrapped_market_is_unchanged() -> None:
     market = _market(Account(None), FakeClock())
-    assert _run(market.current()) == Market(SiteLanguage.FR, "FR", Currency.EUR)
+    assert _run(market.current()) == Market(
+        SiteLanguage.FR, Country.FRANCE, Currency.EUR
+    )
 
 
 def test_an_unsupported_account_currency_is_ignored() -> None:

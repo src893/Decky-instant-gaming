@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - Currencies, Steam languages and Instant Gaming site languages are now enumerations (`Currency`, `SteamLanguage`, `SiteLanguage`) instead of loose strings. No change of behaviour.
+- Countries known by the currency table; a country outside the table no longer appears in the market, its currency is still probed on Steam.
+- Commit types: feature replaces feat in the commit message check, and commits pushed to main are checked as well as pull requests.
 
 ### Fixed
 
