@@ -21,10 +21,11 @@
 
 ## Description
 
-**Decky Instant Gaming** is a [Decky Loader](https://decky.xyz) plugin for SteamOS (Steam Deck, Steam Machine). It adds the Instant Gaming logo and its price in euros to the right of Steam's own price block on every wishlist entry, so you can spot the cheapest place to buy a game at a glance.
+**Decky Instant Gaming** is a [Decky Loader](https://decky.xyz) plugin for SteamOS (Steam Deck, Steam Machine). It adds the Instant Gaming logo and its price to the right of Steam's own price block on every wishlist entry, so you can spot the cheapest place to buy a game at a glance.
 
-- Instant Gaming price shown with the same look as Steam's price, no account or login required.
-- Out-of-stock games get a dimmed "Out of stock" badge instead of a misleading price.
+- Instant Gaming price shown with the same look as Steam's price, no account or login required. Prices follow your Steam country: they are converted to the currency of your store (14 currencies), or to US dollars when Instant Gaming does not offer yours.
+- Optional: connect your Instant Gaming account from the Quick Access Menu and the plugin reads the currency of your account (read-only, nothing else is kept) so prices match what you will really pay.
+- Out-of-stock games get a dimmed "Out of stock" badge instead of a misleading price, and games Instant Gaming does not sell (or sells for another launcher) get a dimmed "Unavailable" badge, so a missing price is never mistaken for a failed scan.
 - Supports Steam, Ubisoft Connect, Rockstar, Epic Games and GOG keys (Steam keys win when several exist).
 - Tap the Instant Gaming logo on a game to refresh its price (with a confirmation dialog).
 - Scan your whole wishlist in one go from the Quick Access Menu, even with hundreds of games.
@@ -63,18 +64,19 @@ sudo systemctl restart plugin_loader
 | Setting | Role |
 |---|---|
 | Show Instant Gaming prices | Enable or disable the plugin |
-| Price refresh delay | 1 hour, 6 hours, 1 day, 3 days or 7 days |
+| Instant Gaming account | Connect to read the currency of your account, and open its settings page (a dismissible notice explains it after each update) |
+| Price refresh delay | 1 hour, 6 hours, 1 day, 3 days or 7 days; games without an offer are kept for at least 24 hours |
 | Scan the whole wishlist | Resolve every game, then show all badges at once |
-| Clear price cache | Empty the local price database |
+| Clear price cache | Empty the local price database (also done once when a new plugin release is installed, for games without an offer) |
 | Reset plugin logs | Empty `decky-instant-gaming.log` |
 | Log wishlist layout | Write the structure of a wishlist row to the log (for bug reports) |
 
 ## Known limitations
 
-- Matching relies on the game title, then on the English name Steam gives for the app id (useful when SteamOS is not in English). Editions and titles that differ between Steam and Instant Gaming are skipped rather than guessed.
-- Only games sold on Steam-compatible launchers by Instant Gaming get a badge (Battle.net and Xbox titles do not).
+- Matching relies on the game title, then on the English name Steam gives for the app id (useful when SteamOS is not in English). Roman and Arabic numerals (II / 2), a missing "and" and a "VR" suffix are tried; other editions and titles that differ between Steam and Instant Gaming are skipped rather than guessed.
+- Only games sold on Steam-compatible launchers by Instant Gaming get a badge (Battle.net, Xbox and EA keys do not).
 - The Steam wishlist markup can change with a client update.
-- Prices are shown in euros only.
+- The currency follows your Steam country (or your Instant Gaming account when connected); the plugin never changes it. Countries priced in a currency the site lacks, such as Japan, fall back to US dollars.
 - Translations were not reviewed by native speakers. Corrections are welcome: `src/i18n/locales/` for the Quick Access Menu, `py_modules/decky_ig/assets/js/locales.js` for the badge and the refresh dialog.
 
 ## Development
@@ -86,7 +88,7 @@ pre-commit run --all-files --hook-stage pre-push   # + tests and build
 ```
 
 The hooks mirror the CI: ruff, size limits, manifest check, Biome and `tsc` on commit;
-`pytest`, the JS tests and the rollup build on push. Every commit is named `type/scope: Subject` (e.g. `fix/scanner: Skip empty rows`; types `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`). Only version bumps (`Bump to X.Y.Z`) and merge commits are exempt. A `commit-msg` hook and the `commits` workflow (pull request title and commits) refuse anything else.
+`pytest`, the JS tests and the rollup build on push. Every commit is named `type/scope: Subject` (e.g. `fix/scanner: Skip empty rows`; types `feature`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`). Only version bumps (`Bump to X.Y.Z`) and merge commits are exempt. A `commit-msg` hook and the `commits` workflow (pull request title and commits, and every commit pushed to `main`) refuse anything else. `main` is protected by a ruleset: contributors go through a pull request whose checks must pass.
 
 Python tools are installed from a hashed lock: edit `requirements-dev.in`, then run
 `uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt`.
