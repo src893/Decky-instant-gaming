@@ -5,9 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-24
+
 ### Added
 
 - An "Unavailable" badge on wishlist games that have no Instant Gaming offer, so now a missing price is never mistaken for a failed scan.
+- Enable CodeQL dynamic analyze action on each push on default branch.
+- New ruleset has been added about code coverage at 90%, all PR under this minimum 'll be automaticly rejected.
 
 ### Changed
 
