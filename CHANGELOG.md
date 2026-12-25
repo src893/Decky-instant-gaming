@@ -7,7 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- The whole wishlist is now read in only one request (`dynamicstore/userdata`) instead of scrolling the page for tens of seconds. Only the app ids leave the page; the games carry no title and are matched through their English name (fetched in batches of 50). When the request fails or returns nothing, the scroll scan is used as before.
+- `tools/verify.py` runs the repository gates locally before a push (ruff, mypy, import-linter, size limits, tests with a 90-100 % coverage window, JS lint, types, tests and build, commit names, plus optional dependency audit and CodeQL scan), so contributors do not discover a red CI afterwards.
+- The whole wishlist is read in one request (`dynamicstore/userdata`) instead of scrolling the page for tens of seconds. Only the app ids leave the page; the games carry no title and are matched through their English name (fetched in batches). When the request fails or returns nothing, the scroll scan is used as before. The log shows `wishlist: N games from userdata`.
+
+### Fixed
+
+- The store page the plugin returns to after connecting an Instant Gaming account is now recognised by its exact host (store.steampowered.com over HTTPS) instead of by the start of its address, which a look-alike host such as store.steampowered.com.example would also match (CodeQL js/incomplete-url-substring-sanitization).
+- certifi is imported through importlib so that its absence is handled without assigning None to a module, which mypy --strict rejects with typed certifi releases.
 
 ## [1.3.1] - 2026-12-24
 

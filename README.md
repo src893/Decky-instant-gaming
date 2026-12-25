@@ -75,8 +75,10 @@ sudo systemctl restart plugin_loader
 
 - Matching relies on the game title, then on the English name Steam gives for the app id (useful when SteamOS is not in English). Roman and Arabic numerals (II / 2), a missing "and" and a "VR" suffix are tried; other editions and titles that differ between Steam and Instant Gaming are skipped rather than guessed.
 - Only games sold on Steam-compatible launchers by Instant Gaming get a badge (Battle.net, Xbox and EA keys do not).
-- The Steam wishlist markup can change with a client update.
-- The currency follows your Steam country (or your Instant Gaming account when connected); the plugin never changes it. Countries priced in a currency the site lacks, such as Japan, fall back to US dollars.
+- The Steam wishlist markup can change with a client update. The whole list is read through Steam's `dynamicstore/userdata` (app ids only); when that request fails, the page is scrolled instead, which is slower.
+- Games without an Instant Gaming offer get an "Unavailable" badge and are not searched again for at least 24 hours (until a new plugin release is installed or the cache is cleared from the Quick Access Menu).
+- The layout has not been checked on a real Steam Machine yet.
+- The currency follows your Steam country (or your Instant Gaming account when connected); the plugin never changes it. Countries priced in a currency the site lacks, such as Japan, fall back to US dollars. Amounts in another currency are converted with the exchange rates Instant Gaming publishes on its pages, so they are indicative.
 - Translations were not reviewed by native speakers. Corrections are welcome: `src/i18n/locales/` for the Quick Access Menu, `py_modules/decky_ig/assets/js/locales.js` for the badge and the refresh dialog.
 
 ## Development
@@ -89,6 +91,26 @@ pre-commit run --all-files --hook-stage pre-push   # + tests and build
 
 The hooks mirror the CI: ruff, size limits, manifest check, Biome and `tsc` on commit;
 `pytest`, the JS tests and the rollup build on push. Every commit is named `type/scope: Subject` (e.g. `fix/scanner: Skip empty rows`; types `feature`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`). Only version bumps (`Bump to X.Y.Z`) and merge commits are exempt. A `commit-msg` hook and the `commits` workflow (pull request title and commits, and every commit pushed to `main`) refuse anything else. `main` is protected by a ruleset: contributors go through a pull request whose checks must pass.
+
+### Check your work before pushing
+
+`tools/verify.py` runs on your machine the gates the CI runs, so a push does not turn it red.
+
+1. **Prerequisites**: Python 3.11 or later, Node 22 or later (the JS tests need the CI's major version; `nvm install 22` if yours is older) and git.
+2. **Set up once**: `tools/setup_dev.sh` creates the `.venv`, installs the Python and JS tooling and the git hooks. The tool uses that `.venv` by itself; activate it (`source .venv/bin/activate`) only to run the other tools by hand.
+3. **Run it before every push**:
+
+   ```bash
+   python tools/verify.py            # everything the CI runs
+   python tools/verify.py --fast     # quick pass: lint, types, layers, sizes, commit names
+   python tools/verify.py --only tests   # one group: lint, tests, frontend, commits, audit, codeql
+   ```
+
+   It prints one `PASS` / `FAIL` / `SKIP` line per gate and exits non-zero when something would turn the CI red. The gates are `ruff`, `mypy --strict`, import-linter, size limits, `pytest` with coverage, Biome, `tsc`, the JS tests, the rollup build and the names of your commits since `main`. Coverage must stay between 90 % and 100 % (the repository ruleset), on top of the 95 % gate of `pytest`. The CI also runs the tests on Python 3.13, which the tool does not.
+4. **Optional gates**, skipped with a message when their tool is missing:
+   - dependency audit: `pip install pip-audit` in the `.venv`, then `python tools/verify.py --audit` (it also runs `npm audit`);
+   - CodeQL scan, the one GitHub runs on every push to `main`: download `codeql-bundle-linux64.tar.gz` from the [CodeQL releases](https://github.com/github/codeql-action/releases), extract it (`tar xzf`) and add the `codeql` folder to your `PATH`, check with `codeql version`, then `python tools/verify.py --codeql`. A failing scan lists each alert with its rule, file, line and message.
+5. **Push**. Every commit must follow the naming rule above; `main` is protected by a ruleset, so contributors open a pull request whose checks must pass.
 
 Python tools are installed from a hashed lock: edit `requirements-dev.in`, then run
 `uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt`.

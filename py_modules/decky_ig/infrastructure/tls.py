@@ -1,11 +1,18 @@
+import importlib
 import ssl
 from collections.abc import Iterable
 from pathlib import Path
+from types import ModuleType
 
-try:
-    import certifi
-except ImportError:
-    certifi = None
+
+def _optional(name: str) -> ModuleType | None:
+    try:
+        return importlib.import_module(name)
+    except ImportError:
+        return None
+
+
+certifi = _optional("certifi")
 
 SYSTEM_BUNDLES = (
     Path("/etc/ssl/certs/ca-certificates.crt"),
