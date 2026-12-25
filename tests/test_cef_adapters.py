@@ -178,3 +178,42 @@ def test_page_scans_the_whole_wishlist(monkeypatch: pytest.MonkeyPatch) -> None:
     page, _ = _page([WISHLIST], {str(Script.SCAN_STEP): step})
     games = asyncio.run(page.read_all_games()) or []
     assert [g.app_id for g in games] == [5]
+
+
+def test_page_reads_the_wishlist_from_userdata_without_scrolling() -> None:
+    page, port = _page([WISHLIST], {str(Script.WISHLIST): [5, 7, 5, True, "x", -1]})
+    games = asyncio.run(page.read_all_games()) or []
+    assert [(g.app_id, g.title) for g in games] == [(5, ""), (7, "")]
+    assert all(Script.SCAN_BEGIN not in e for e in port.expressions)
+
+
+@pytest.mark.parametrize("answer", [None, [], "nope"])
+def test_page_scrolls_when_userdata_gives_nothing(
+    monkeypatch: pytest.MonkeyPatch, answer: object
+) -> None:
+    monkeypatch.setattr(scroll_scanner, "SCAN_PAUSE", 0)
+    monkeypatch.setattr(scroll_scanner, "IDLE_STEPS", 1)
+    step = {"rows": [{"appId": 5, "title": "Five"}], "atEnd": True, "height": 9}
+    answers = {str(Script.WISHLIST): answer, str(Script.SCAN_STEP): step}
+    page, _ = _page([WISHLIST], answers)
+    games = asyncio.run(page.read_all_games()) or []
+    assert [(g.app_id, g.title) for g in games] == [(5, "Five")]
+
+
+class _FailingUserdata(FakePort):
+    async def evaluate(self, tab: CefTab, expression: str) -> object:
+        if expression.startswith(str(Script.WISHLIST)):
+            message = "boom"
+            raise CefScriptError(message)
+        return await super().evaluate(tab, expression)
+
+
+def test_page_scrolls_when_the_userdata_request_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(scroll_scanner, "SCAN_PAUSE", 0)
+    monkeypatch.setattr(scroll_scanner, "IDLE_STEPS", 1)
+    step = {"rows": [{"appId": 5, "title": "Five"}], "atEnd": True, "height": 9}
+    port = _FailingUserdata([WISHLIST], {str(Script.SCAN_STEP): step})
+    page = WishlistPage(port, FakeScripts(), "data:logo")
+    assert [g.app_id for g in asyncio.run(page.read_all_games()) or []] == [5]

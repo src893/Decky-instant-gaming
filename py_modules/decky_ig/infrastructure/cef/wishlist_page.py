@@ -1,11 +1,11 @@
 import json
 
 from decky_ig.domain.models import GameRef, Offers, PriceQuote
+from decky_ig.infrastructure.cef.all_games import AllGames
 from decky_ig.infrastructure.cef.client import CefTab
 from decky_ig.infrastructure.cef.contracts import CefPort, ScriptSource
 from decky_ig.infrastructure.cef.rows import to_games
 from decky_ig.infrastructure.cef.scripts import Script
-from decky_ig.infrastructure.cef.scroll_scanner import ScrollScanner
 
 WISHLIST_MARKER = "store.steampowered.com/wishlist"
 
@@ -40,7 +40,7 @@ class WishlistPage:
         self._client = client
         self._scripts = scripts
         self._logo = logo
-        self._scroll = ScrollScanner(client, scripts)
+        self._all_games = AllGames(client, scripts)
         self._memo = _Memo()
 
     async def read_games(self) -> list[GameRef] | None:
@@ -52,7 +52,7 @@ class WishlistPage:
 
     async def read_all_games(self) -> list[GameRef] | None:
         tab = await self._tab()
-        return None if tab is None else await self._scroll.scan(tab)
+        return None if tab is None else await self._all_games.read(tab)
 
     async def take_refresh_requests(self) -> list[int]:
         tab = await self._tab()

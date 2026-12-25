@@ -18,7 +18,7 @@ NEAR_LOG_LIMIT = 4
 
 
 class CatalogLookup:
-    """Finds a product page from the wishlist title, then from the English name."""
+    """Finds a product page from the title when known, then from the English name."""
 
     def __init__(
         self, catalog: ProductCatalog, names: NameResolver | None = None
@@ -27,7 +27,7 @@ class CatalogLookup:
         self._names = names
 
     async def url_for(self, game: GameRef) -> str | None:
-        url = await self._by_title(game.title)
+        url = await self._by_title(game.title) if game.title else None
         if url is not None or self._names is None:
             return url
         english = await self._names.english_name(game.app_id)

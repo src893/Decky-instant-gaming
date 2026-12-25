@@ -5,24 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- The whole wishlist is now read in only one request (`dynamicstore/userdata`) instead of scrolling the page for tens of seconds. Only the app ids leave the page; the games carry no title and are matched through their English name (fetched in batches of 50). When the request fails or returns nothing, the scroll scan is used as before.
+
 ## [1.3.1] - 2026-12-24
 
 ### Added
 
 - An "Unavailable" badge on wishlist games that have no Instant Gaming offer, so now a missing price is never mistaken for a failed scan.
-- Enable CodeQL dynamic analyze action on each push on default branch.
-- New ruleset has been added about code coverage at 90%, all PR under this minimum 'll be automaticly rejected.
+- Enable CodeQL code scanning runs on every push to the default branch.
+- New ruleset has been added about code coverage at 90%, all PR under this minimum 'll be automatically rejected.
 
 ### Changed
 
 - Currencies, Steam languages and Instant Gaming site languages are now enumerations (`Currency`, `SteamLanguage`, `SiteLanguage`) instead of loose strings. No change of behaviour.
-- Countries known by the currency table; a country outside the table no longer appears in the market, its currency is still probed on Steam.
+- Countries known by the currency table are an enumeration; a country outside the table no longer appears in the market, its currency is still probed on Steam.
 - Commit types: feature replaces feat in the commit message check, and commits pushed to main are checked as well as pull requests.
 
 ### Fixed
 
 - Games without an Instant Gaming offer are no longer stuck as "unavailable" after an update: those results are forgotten once when a new plugin release is installed, so improved title matching applies immediately. They are otherwise remembered for at least 24 hours, so a game that isn't on Instant Gaming catalog isn't searched again on every scan.
-- Wishlist games whose Steam title uses roman numerals (or the reverse) are matched against Instant Gaming catalog again: after the exact title and its edition-less form, the title is retried with numerals rewritten. A lone I, V or X only counts as a numeral at the end of a title. Titles are also retried without the word "and" (`Heroes of Might and Magic` is `Heroes of Might Magic` on Instant Gaming) and alse with a VR suffix (`Half-Life: Alyx` is `Half-Life: Alyx VR`).
+- Wishlist games whose Steam title uses roman numerals (or the reverse) are matched against Instant Gaming catalog again: after the exact title and its edition-less form, the title is retried with numerals rewritten. A lone I, V or X only counts as a numeral at the end of a title. Titles are also retried without the word "and" (`Heroes of Might and Magic` is `Heroes of Might Magic` on Instant Gaming) and also with a VR suffix (`Half-Life: Alyx` is `Half-Life: Alyx VR`).
 
 ## [1.3.0] - 2026-12-20
 
@@ -47,7 +51,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Removed
 
--Unused npm dependencies `react-icons` and `@types/react-dom`; the `Backend` type is no longer exported.
+- Unused npm dependencies `react-icons` and `@types/react-dom`; the `Backend` type is no longer exported.
 
 ## [1.2.2] - 2026-12-08
 
