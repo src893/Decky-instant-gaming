@@ -102,8 +102,9 @@ function stockLabel() {
   return pageText().outOfStock;
 }
 
+const MAX_Z_INDEX = 2147483647;
 const OVERLAY_CSS =
-  'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;' +
+  `position:fixed;inset:0;z-index:${MAX_Z_INDEX};display:flex;align-items:center;` +
   'justify-content:center;background:rgba(0,0,0,.65);';
 const PANEL_CSS =
   'min-width:320px;max-width:480px;padding:24px;border-radius:4px;background:#23262e;' +

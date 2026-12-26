@@ -1,6 +1,7 @@
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
+from decky_ig.application.policies import MARKET_TTL, RETRY_DELAY
 from decky_ig.domain.clock import Clock, utc_now
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.market import (
@@ -14,8 +15,6 @@ from decky_ig.domain.market import (
 from decky_ig.domain.ports import CountryCurrencies, MarketSource
 
 LOG = logging.getLogger(__name__)
-MARKET_TTL = timedelta(minutes=10)
-RETRY_DELAY = timedelta(seconds=30)
 NEVER = datetime.min.replace(tzinfo=UTC)
 
 

@@ -1,15 +1,14 @@
 import logging
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
+from decky_ig.application.policies import MARKET_TTL, RETRY_DELAY
 from decky_ig.domain.clock import Clock, utc_now
 from decky_ig.domain.events import CurrencyChanged, NoEvents
 from decky_ig.domain.market import Currency, Market, supported_currency
 from decky_ig.domain.ports import AccountCurrencySource, EventPublisher, MarketReader
 
 LOG = logging.getLogger(__name__)
-ACCOUNT_TTL = timedelta(minutes=10)
-RETRY_DELAY = timedelta(seconds=30)
 NEVER = datetime.min.replace(tzinfo=UTC)
 
 
@@ -55,7 +54,7 @@ class AccountMarket:
     async def refresh(self) -> Currency | None:
         found = await self._source.read()
         valid = supported_currency(found)
-        self._expires = self._clock() + (ACCOUNT_TTL if valid else RETRY_DELAY)
+        self._expires = self._clock() + (MARKET_TTL if valid else RETRY_DELAY)
         if valid and valid != self._code:
             LOG.info("market: account currency %s", valid)
             self._code = valid

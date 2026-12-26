@@ -55,6 +55,12 @@ repos:
         language: system
         pass_filenames: false
         types: [python]
+      - id: check-constants
+        name: no magic numbers (name them with an UPPERCASE constant)
+        entry: python tools/check_constants.py py_modules main.py tools
+        language: system
+        pass_filenames: false
+        types: [python]
       - id: plugin-manifest
         name: plugin.json is valid
         entry: python -m pytest -q --no-cov tests/test_plugin_manifest.py

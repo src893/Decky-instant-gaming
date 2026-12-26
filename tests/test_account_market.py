@@ -6,10 +6,9 @@ from tests.fakes import FakeClock, FixedMarket
 from tests.test_market import Client, Scripts, _run
 
 from decky_ig.application.account_market import (
-    ACCOUNT_TTL,
-    RETRY_DELAY,
     AccountMarket,
 )
+from decky_ig.application.policies import MARKET_TTL, RETRY_DELAY
 from decky_ig.domain.events import CurrencyChanged
 from decky_ig.domain.market import Country, Currency, Market, SiteLanguage
 from decky_ig.domain.ports import EventPublisher
@@ -69,7 +68,7 @@ def test_the_account_is_read_again_once_the_ttl_has_elapsed() -> None:
     _run(market.current())
     _run(market.current())
     assert account.calls == 1
-    clock.advance(ACCOUNT_TTL + timedelta(seconds=1))
+    clock.advance(MARKET_TTL + timedelta(seconds=1))
     assert _run(market.current()).currency == "CAD"
 
 
@@ -77,7 +76,7 @@ def test_a_missing_account_is_retried_soon_and_the_last_one_is_kept() -> None:
     clock, account = FakeClock(), Account("GBP", None)
     market = _market(account, clock)
     _run(market.current())
-    clock.advance(ACCOUNT_TTL + timedelta(seconds=1))
+    clock.advance(MARKET_TTL + timedelta(seconds=1))
     assert _run(market.current()).currency == "GBP"
     clock.advance(RETRY_DELAY + timedelta(seconds=1))
     _run(market.current())
@@ -125,7 +124,7 @@ def test_a_currency_change_is_announced_once_per_change() -> None:
     market = _market(account, clock, heard)
     for _ in range(2):
         _run(market.current())
-    clock.advance(ACCOUNT_TTL + timedelta(seconds=1))
+    clock.advance(MARKET_TTL + timedelta(seconds=1))
     _run(market.current())
     assert heard.events == [
         CurrencyChanged(Currency.GBP),

@@ -31,5 +31,5 @@ class ScriptLibrary:
 
     def build(self, script: Script, payload: object = None) -> str:
         parts = [_read(self._directory / f"{name}.js") for name in (*SHARED, script)]
-        argument = json.dumps(payload)
-        return f"((payload) => {{\n{chr(10).join(parts)}\n}})({argument})"
+        argument, body = json.dumps(payload), "\n".join(parts)
+        return f"((payload) => {{\n{body}\n}})({argument})"

@@ -10,12 +10,11 @@ from tests.fakes import FakeClock
 from tests.fakes_http import FakeHttp, FakeResponse
 
 from decky_ig.application.market_resolver import (
-    MARKET_TTL,
-    RETRY_DELAY,
     CurrencyChain,
     MarketResolver,
     StaticCurrencies,
 )
+from decky_ig.application.policies import MARKET_TTL, RETRY_DELAY
 from decky_ig.domain.errors import ProviderUnavailableError
 from decky_ig.domain.market import (
     DEFAULT_MARKET,

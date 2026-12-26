@@ -1,13 +1,11 @@
-from datetime import timedelta
 from typing import Protocol
 
+from decky_ig.application.policies import RETRY_DELAY
 from decky_ig.application.resolver import BATCH_SIZE, BatchResolver
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.cooldown import Cooldown
 from decky_ig.domain.models import GameRef
 from decky_ig.domain.ports import BadgeRenderer
-
-RETRY_DELAY = timedelta(seconds=30)
 
 
 class Phase(Protocol):

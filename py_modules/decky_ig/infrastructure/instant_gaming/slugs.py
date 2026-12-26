@@ -13,12 +13,18 @@ PRODUCT_URL = re.compile(
 )
 CATALOG_FORMAT = 7
 MAX_REPEAT = 4
+REPEATED = 2
+KEY_PREFIX_TOKENS = 2
 LEADING_LAUNCHER = ["jeu", "steam"]
 KEY_WORD = "cle"
 MAX_LAUNCHER_WORDS = 2
 MIN_KEYED_TOKENS = 3
 LAUNCHER_WORDS = frozenset({"connect", "games", "launcher", "social", "club", "com"})
 PLATFORM_TOKENS = frozenset({"pc", "mac", "linux", "jeu"})
+
+
+def _repeats(tokens: list[str], size: int) -> bool:
+    return tokens[-size:] == tokens[-REPEATED * size : -size]
 
 
 class SlugName:
@@ -32,7 +38,7 @@ class SlugName:
     @staticmethod
     def collapse_repeats(tokens: list[str]) -> list[str]:
         for size in range(1, MAX_REPEAT + 1):
-            if len(tokens) >= 2 * size and tokens[-size:] == tokens[-2 * size : -size]:
+            if len(tokens) >= REPEATED * size and _repeats(tokens, size):
                 return tokens[:-size]
         return tokens
 
@@ -62,7 +68,7 @@ class LeadingSlug:
         launcher = Launcher.of(tokens[1])
         if launcher is None:
             return None
-        name = tokens[2:]
+        name = tokens[KEY_PREFIX_TOKENS:]
         skip = 0
         while (
             skip < min(MAX_LAUNCHER_WORDS, len(name)) and name[skip] in LAUNCHER_WORDS

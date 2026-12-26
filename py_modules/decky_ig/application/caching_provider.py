@@ -1,12 +1,11 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
+from decky_ig.application.policies import MISS_TTL
 from decky_ig.application.read_through import ReadThroughCache
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.models import CacheEntry, GameRef, PricedGame, PriceQuote
 from decky_ig.domain.ports import MarketReader, PriceProvider, QuoteStore
-
-MISS_TTL = timedelta(days=1)
 
 
 class CachingProvider(ReadThroughCache[PricedGame, PriceQuote | None, CacheEntry]):

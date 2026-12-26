@@ -15,8 +15,12 @@ function overlapsOf(row, badge) {
     .map((element) => element.textContent.trim());
 }
 
+const MAX_HTML_LENGTH = 4000;
+
 function compactHtml(element) {
-  return element.outerHTML.replace(/src="data:[^"]*"/g, 'src="data:..."').slice(0, 4000);
+  return element.outerHTML
+    .replace(/src="data:[^"]*"/g, 'src="data:..."')
+    .slice(0, MAX_HTML_LENGTH);
 }
 
 function stylesOf(badge) {

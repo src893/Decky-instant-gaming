@@ -1,13 +1,13 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
+from decky_ig.application.policies import MISS_TTL
 from decky_ig.application.read_through import ReadThroughCache
 from decky_ig.domain.clock import utc_now
 from decky_ig.domain.models import NameEntry
 from decky_ig.domain.ports import NameResolver, NameStore
 
 HIT_TTL = timedelta(days=30)
-MISS_TTL = timedelta(days=1)
 
 
 class CachingNameResolver(ReadThroughCache[int, str | None, NameEntry]):

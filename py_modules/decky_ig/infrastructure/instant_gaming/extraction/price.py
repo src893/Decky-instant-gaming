@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Protocol
 
-CENTS_PER_UNIT = 100
+CENT_DIGITS = 2
+CENTS_PER_UNIT: int = 10**CENT_DIGITS
 AMOUNT = r"(\d+)(?:[.,](\d{1,2}))?"
 PRICE_PATTERNS = (
     re.compile(rf'itemprop="price"\s+content="{AMOUNT}'),
@@ -25,7 +26,7 @@ class PriceExtractor(Protocol):
 
 
 def to_cents(whole: str, fraction: str | None) -> int:
-    return int(whole) * CENTS_PER_UNIT + int((fraction or "").ljust(2, "0"))
+    return int(whole) * CENTS_PER_UNIT + int((fraction or "").ljust(CENT_DIGITS, "0"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,7 +38,7 @@ class PatternPriceExtractor:
 
     def candidates(self, html: str) -> Iterator[int]:
         for match in self.pattern.finditer(html):
-            yield to_cents(match.group(1), match.group(2))
+            yield to_cents(*match.groups())
 
 
 def _walk(node: object) -> Iterator[object]:

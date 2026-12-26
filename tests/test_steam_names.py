@@ -10,9 +10,9 @@ from tests.fakes_http import FakeHttp, FakeResponse
 
 from decky_ig.application.caching_names import (
     HIT_TTL,
-    MISS_TTL,
     CachingNameResolver,
 )
+from decky_ig.application.policies import MISS_TTL
 from decky_ig.domain.errors import ProviderUnavailableError, StorageError
 from decky_ig.domain.models import GameRef, NameEntry
 from decky_ig.domain.ports import NameStore

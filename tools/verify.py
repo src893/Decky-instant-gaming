@@ -30,6 +30,8 @@ COVERAGE_MIN = 90.0
 COVERAGE_MAX = 100.0
 COVERAGE_REPORT = ROOT / "coverage.xml"
 TAIL_LINES = 40
+PERCENT = 100
+STDERR_TAIL = 2000
 CODEQL_LANGUAGES = ("python", "javascript-typescript")
 OPTIONAL_GROUPS = frozenset({"audit", "codeql"})
 BLOCKING_LEVELS = frozenset({"error", "warning"})
@@ -74,7 +76,7 @@ class Result:
 def coverage_window(report: Path = COVERAGE_REPORT) -> tuple[bool, str]:
     """The coverage ruleset: between COVERAGE_MIN and COVERAGE_MAX percent."""
     root = ET.parse(report).getroot()  # noqa: S314
-    rate = float(root.get("line-rate", "0")) * 100
+    rate = float(root.get("line-rate", "0")) * PERCENT
     inside = COVERAGE_MIN <= rate <= COVERAGE_MAX
     window = f"{COVERAGE_MIN:g}-{COVERAGE_MAX:g} %"
     return inside, f"{rate:.2f} % of lines (required: {window})"
@@ -110,7 +112,7 @@ def codeql_scan(language: str, workdir: Path) -> tuple[bool, str]:
     command += ["--format=sarif-latest", f"--output={output}", _suite(language)]
     done = subprocess.run(command, cwd=ROOT, check=False, capture_output=True)  # noqa: S603
     if done.returncode:
-        return False, done.stderr.decode(errors="replace")[-2000:]
+        return False, done.stderr.decode(errors="replace")[-STDERR_TAIL:]
     alerts = blocking_alerts(json.loads(output.read_text(encoding="utf-8")))
     summary = f"{len(alerts)} alert(s) at error or warning level"
     return not alerts, "\n".join([summary, *alerts])
@@ -118,13 +120,16 @@ def codeql_scan(language: str, workdir: Path) -> tuple[bool, str]:
 
 def lint_steps() -> list[Step]:
     lint, env = Group.LINT, {"PYTHONPATH": "py_modules"}
-    sizes = (PYTHON, "tools/check_sizes.py", "py_modules", "main.py", "tools", "tests")
+    sources = ("py_modules", "main.py", "tools")
+    sizes = (PYTHON, "tools/check_sizes.py", *sources, "tests")
+    constants = (PYTHON, "tools/check_constants.py", *sources)
     return [
         Step("ruff check", lint, ("ruff", "check", ".")),
         Step("ruff format", lint, ("ruff", "format", "--check", ".")),
         Step("mypy --strict", lint, ("mypy",)),
         Step("import-linter", lint, ("lint-imports",), env),
         Step("size limits", lint, sizes),
+        Step("magic numbers", lint, constants),
     ]
 
 

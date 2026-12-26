@@ -15,7 +15,12 @@
     ]
   },
   "linter": {
-    "enabled": true
+    "enabled": true,
+    "rules": {
+      "style": {
+        "noMagicNumbers": "error"
+      }
+    }
   },
   "overrides": [
     {
@@ -26,6 +31,31 @@
         "rules": {
           "correctness": {
             "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "py_modules/decky_ig/assets/js/*.js",
+        "!py_modules/decky_ig/assets/js/common.js"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noMagicNumbers": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "tests/js/*.mjs"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noMagicNumbers": "off"
           }
         }
       }
