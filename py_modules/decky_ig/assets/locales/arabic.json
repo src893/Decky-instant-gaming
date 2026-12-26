@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "عرض أسعار Instant Gaming",
+    "enableHint": "يضيف السعر بجانب سعر Steam في قائمة أمنياتك",
+    "ttl": "الفاصل الزمني لتحديث الأسعار",
+    "maintenance": "الصيانة",
+    "scan": "فحص قائمة الأمنيات بالكامل",
+    "scanDone": "الألعاب التي لها سعر على Instant Gaming: {matched} / {total}",
+    "clearCache": "مسح ذاكرة الأسعار المؤقتة",
+    "cacheCleared": "تم مسح ذاكرة الأسعار المؤقتة",
+    "resetLogs": "إعادة تعيين سجلات الإضافة",
+    "logsReset": "تمت إعادة تعيين سجلات الإضافة",
+    "dumpLayout": "تسجيل تخطيط قائمة الأمنيات",
+    "layoutDumped": "تمت كتابة التخطيط في سجل الإضافة",
+    "failed": "فشل الإجراء، تحقق من سجل الإضافة",
+    "account": "Instant Gaming account",
+    "connectInstantGaming": "Connect Instant Gaming",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "غير متوفر",
+    "outOfStock": "غير متوفر",
+    "ask": "هل تريد تحديث سعر Instant Gaming؟",
+    "yes": "تحديث",
+    "no": "إلغاء"
+  }
+}

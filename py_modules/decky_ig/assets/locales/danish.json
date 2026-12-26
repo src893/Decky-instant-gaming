@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "Vis Instant Gaming-priser",
+    "enableHint": "Tilføjer prisen ved siden af Steam-prisen på din ønskeliste",
+    "ttl": "Opdateringsinterval for priser",
+    "maintenance": "Vedligeholdelse",
+    "scan": "Scan hele ønskelisten",
+    "scanDone": "Spil med en Instant Gaming-pris: {matched} / {total}",
+    "clearCache": "Ryd priscachen",
+    "cacheCleared": "Priscachen er ryddet",
+    "resetLogs": "Nulstil pluginets logfiler",
+    "logsReset": "Pluginets logfiler er nulstillet",
+    "dumpLayout": "Log ønskelistens layout",
+    "layoutDumped": "Layoutet er skrevet til pluginets log",
+    "failed": "Handlingen mislykkedes, tjek pluginets log",
+    "account": "Instant Gaming account",
+    "connectInstantGaming": "Connect Instant Gaming",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "Ikke tilgængelig",
+    "outOfStock": "Udsolgt",
+    "ask": "Opdater prisen fra Instant Gaming?",
+    "yes": "Opdater",
+    "no": "Annuller"
+  }
+}

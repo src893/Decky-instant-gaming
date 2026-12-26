@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "Показувати ціни Instant Gaming",
+    "enableHint": "Додає ціну поруч із ціною Steam у вашому списку бажаного",
+    "ttl": "Інтервал оновлення цін",
+    "maintenance": "Обслуговування",
+    "scan": "Просканувати весь список бажаного",
+    "scanDone": "Ігри з ціною Instant Gaming: {matched} / {total}",
+    "clearCache": "Очистити кеш цін",
+    "cacheCleared": "Кеш цін очищено",
+    "resetLogs": "Скинути журнали плагіна",
+    "logsReset": "Журнали плагіна скинуто",
+    "dumpLayout": "Записати структуру списку бажаного в журнал",
+    "layoutDumped": "Структуру записано в журнал плагіна",
+    "failed": "Не вдалося виконати дію, перевірте журнал плагіна",
+    "account": "Instant Gaming account",
+    "connectInstantGaming": "Connect Instant Gaming",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "Недоступно",
+    "outOfStock": "Немає в наявності",
+    "ask": "Оновити ціну Instant Gaming?",
+    "yes": "Оновити",
+    "no": "Скасувати"
+  }
+}

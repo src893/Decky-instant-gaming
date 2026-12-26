@@ -1,10 +1,9 @@
-import { catalogFor } from "./catalog";
 import { fill, ttlLabel } from "./format";
 import { localeTag, type SteamLanguage } from "./languages";
-import type { Messages } from "./messages";
+import type { Catalog, Messages } from "./messages";
 
-export function messagesFor(language: SteamLanguage): Messages {
-  const { scanDone, ...texts } = catalogFor(language);
+export function messagesFor(catalog: Catalog, language: SteamLanguage): Messages {
+  const { scanDone, ...texts } = catalog;
   const tag = localeTag(language);
   return {
     ...texts,

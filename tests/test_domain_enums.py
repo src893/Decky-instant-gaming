@@ -87,7 +87,9 @@ def test_script_library_wraps_shared_code_and_body(tmp_path: Path) -> None:
     (tmp_path / "locales.js").write_text("const L = 0;")
     (tmp_path / "common.js").write_text("const A = 1;")
     (tmp_path / "dump.js").write_text("return A;")
-    built = ScriptLibrary(tmp_path).build(Script.DUMP, {"x": 1})
+    built = ScriptLibrary(tmp_path, {"en": {"ask": "Ask"}}).build(Script.DUMP, {"x": 1})
+    assert 'const PAGE_TEXT = {"en": {"ask": "Ask"}};' in built
+    assert built.index("const PAGE_TEXT") < built.index("const L = 0;")
     assert built.index("const L = 0;") < built.index("const A = 1;")
     assert built.index("const A = 1;") < built.index("return A;")
     assert built.endswith('({"x": 1})')

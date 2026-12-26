@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "Instant Gaming-prijzen tonen",
+    "enableHint": "Voegt de prijs toe naast de Steam-prijs in je verlanglijst",
+    "ttl": "Vernieuwingsinterval van prijzen",
+    "maintenance": "Onderhoud",
+    "scan": "Hele verlanglijst scannen",
+    "scanDone": "Games met een Instant Gaming-prijs: {matched} / {total}",
+    "clearCache": "Prijscache wissen",
+    "cacheCleared": "Prijscache gewist",
+    "resetLogs": "Pluginlogboeken resetten",
+    "logsReset": "Pluginlogboeken gereset",
+    "dumpLayout": "Indeling van de verlanglijst vastleggen",
+    "layoutDumped": "Indeling naar het pluginlogboek geschreven",
+    "failed": "Actie mislukt, controleer het pluginlogboek",
+    "account": "Instant Gaming-account",
+    "connectInstantGaming": "Instant Gaming koppelen",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "Niet beschikbaar",
+    "outOfStock": "Uitverkocht",
+    "ask": "Instant Gaming-prijs vernieuwen?",
+    "yes": "Vernieuwen",
+    "no": "Annuleren"
+  }
+}

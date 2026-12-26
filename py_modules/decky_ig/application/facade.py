@@ -4,10 +4,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from decky_ig.application.account_service import AccountService
+from decky_ig.application.locale_service import LocaleService
 from decky_ig.application.scanner import ScanPayload, WishlistScanner
 from decky_ig.application.settings_service import SettingsPayload, SettingsService
 from decky_ig.application.watcher import WishlistWatcher
 from decky_ig.domain.events import CacheCleared
+from decky_ig.domain.locale import Texts
 from decky_ig.domain.ports import (
     EventPublisher,
     LayoutInspector,
@@ -30,6 +32,7 @@ class PluginFacade:
     log: LogControl
     market: MarketReader
     account: AccountService
+    locale: LocaleService
     closers: tuple[Callable[[], Awaitable[None]], ...]
 
     def start(self) -> None:
@@ -41,6 +44,9 @@ class PluginFacade:
     def update_settings(self, changes: dict[str, Any]) -> SettingsPayload:
         self.settings.update(changes)
         return self.settings.as_payload()
+
+    def get_messages(self, language: str | None) -> Texts:
+        return self.locale.messages(language)
 
     def reset_logs(self) -> None:
         self.log.reset()

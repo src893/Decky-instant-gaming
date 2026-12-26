@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "Mostrar precios de Instant Gaming",
+    "enableHint": "Añade el precio junto al precio de Steam en tu lista de deseos",
+    "ttl": "Intervalo de actualización de precios",
+    "maintenance": "Mantenimiento",
+    "scan": "Analizar toda la lista de deseos",
+    "scanDone": "Juegos con precio de Instant Gaming: {matched} / {total}",
+    "clearCache": "Borrar la caché de precios",
+    "cacheCleared": "Caché de precios borrada",
+    "resetLogs": "Restablecer los registros del plugin",
+    "logsReset": "Registros del plugin restablecidos",
+    "dumpLayout": "Registrar el diseño de la lista de deseos",
+    "layoutDumped": "Diseño escrito en el registro del plugin",
+    "failed": "La acción ha fallado, consulta el registro del plugin",
+    "account": "Cuenta de Instant Gaming",
+    "connectInstantGaming": "Conectar Instant Gaming",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "No disponible",
+    "outOfStock": "Agotado",
+    "ask": "¿Actualizar el precio de Instant Gaming?",
+    "yes": "Actualizar",
+    "no": "Cancelar"
+  }
+}

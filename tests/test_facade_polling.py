@@ -1,15 +1,18 @@
 import asyncio
+from collections.abc import Awaitable, Callable
 from typing import cast
 
 from tests.fakes import FakeSession, MemoryStore
 
 from decky_ig.application.account_service import AccountService
 from decky_ig.application.facade import PluginFacade
+from decky_ig.application.locale_service import LocaleService
 from decky_ig.application.polling import PollingLoop
 from decky_ig.application.scanner import ScanReport, WishlistScanner
 from decky_ig.application.settings_service import SettingsService
 from decky_ig.application.watcher import WishlistWatcher
-from decky_ig.domain.market import DEFAULT_MARKET, Market
+from decky_ig.domain.locale import Section
+from decky_ig.domain.market import DEFAULT_MARKET, Market, SteamLanguage
 from decky_ig.domain.ports import LayoutInspector, LogControl, MarketReader
 
 
@@ -55,25 +58,37 @@ class FakeMarket:
         return DEFAULT_MARKET
 
 
+class FakeCatalog:
+    def section(self, language: SteamLanguage, section: Section) -> dict[str, str]:
+        return {"language": language, "section": section}
+
+
 class FakeLog:
     def reset(self) -> None:
         return None
 
 
-def _facade(journal: Journal) -> PluginFacade:
+def _closers(journal: Journal) -> tuple[Callable[[], Awaitable[None]], ...]:
     async def close() -> None:
         journal.note("close")
 
+    return (close, close)
+
+
+def _facade(journal: Journal) -> PluginFacade:
+    settings = SettingsService(MemoryStore())
+    account = AccountService(FakeSession(), settings, "1.0.0")
     return PluginFacade(
-        SettingsService(MemoryStore()),
+        settings,
         cast(WishlistWatcher, FakeWatcher(journal)),
         cast(WishlistScanner, FakeScanner()),
         FakeEvents(journal),
         cast(LayoutInspector, FakeLayout()),
         cast(LogControl, FakeLog()),
         cast(MarketReader, FakeMarket()),
-        AccountService(FakeSession(), SettingsService(MemoryStore()), "1.0.0"),
-        (close, close),
+        account,
+        LocaleService(FakeCatalog()),
+        _closers(journal),
     )
 
 
@@ -126,3 +141,8 @@ def test_polling_loop_repeats_survives_errors_and_stops() -> None:
 
 def test_stopping_a_loop_that_never_started_is_a_noop() -> None:
     asyncio.run(PollingLoop(lambda: asyncio.sleep(0), 1).stop())
+
+
+def test_facade_serves_the_qam_texts_of_the_steam_language() -> None:
+    texts = _facade(Journal()).get_messages("French")
+    assert texts == {"language": "french", "section": "qam"}

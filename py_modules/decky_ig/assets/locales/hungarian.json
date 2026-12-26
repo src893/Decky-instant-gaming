@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "Instant Gaming árak megjelenítése",
+    "enableHint": "Hozzáadja az árat a Steam-ár mellé a kívánságlistádon",
+    "ttl": "Árfrissítési időköz",
+    "maintenance": "Karbantartás",
+    "scan": "A teljes kívánságlista átvizsgálása",
+    "scanDone": "Instant Gaming-árral rendelkező játékok: {matched} / {total}",
+    "clearCache": "Árak gyorsítótárának törlése",
+    "cacheCleared": "Az árak gyorsítótára törölve",
+    "resetLogs": "A bővítmény naplóinak visszaállítása",
+    "logsReset": "A bővítmény naplói visszaállítva",
+    "dumpLayout": "A kívánságlista elrendezésének naplózása",
+    "layoutDumped": "Az elrendezés a bővítmény naplójába írva",
+    "failed": "A művelet sikertelen, ellenőrizd a bővítmény naplóját",
+    "account": "Instant Gaming account",
+    "connectInstantGaming": "Connect Instant Gaming",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "Nem elérhető",
+    "outOfStock": "Elfogyott",
+    "ask": "Frissíted az Instant Gaming árát?",
+    "yes": "Frissítés",
+    "no": "Mégse"
+  }
+}

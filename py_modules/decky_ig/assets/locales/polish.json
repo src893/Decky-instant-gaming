@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "Pokazuj ceny z Instant Gaming",
+    "enableHint": "Dodaje cenę obok ceny w Steam na twojej liście życzeń",
+    "ttl": "Częstotliwość odświeżania cen",
+    "maintenance": "Konserwacja",
+    "scan": "Przeskanuj całą listę życzeń",
+    "scanDone": "Gry z ceną w Instant Gaming: {matched} / {total}",
+    "clearCache": "Wyczyść pamięć podręczną cen",
+    "cacheCleared": "Wyczyszczono pamięć podręczną cen",
+    "resetLogs": "Zresetuj dzienniki wtyczki",
+    "logsReset": "Zresetowano dzienniki wtyczki",
+    "dumpLayout": "Zapisz układ listy życzeń w dzienniku",
+    "layoutDumped": "Zapisano układ w dzienniku wtyczki",
+    "failed": "Operacja nie powiodła się, sprawdź dziennik wtyczki",
+    "account": "Konto Instant Gaming",
+    "connectInstantGaming": "Połącz z Instant Gaming",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "Niedostępne",
+    "outOfStock": "Brak w magazynie",
+    "ask": "Odświeżyć cenę z Instant Gaming?",
+    "yes": "Odśwież",
+    "no": "Anuluj"
+  }
+}

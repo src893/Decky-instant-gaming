@@ -1,9 +1,11 @@
 import { callable } from "@decky/api";
+import type { Catalog } from "../i18n/messages";
 import type { AccountStatus } from "../domain/account";
 import type { ScanReport } from "../domain/scan";
 import type { Settings } from "../domain/settings";
 
 interface Backend {
+  getMessages(language: string): Promise<Partial<Catalog>>;
   getSettings(): Promise<Settings>;
   updateSettings(changes: Partial<Settings>): Promise<Settings>;
   clearCache(): Promise<void>;
@@ -17,6 +19,7 @@ interface Backend {
 }
 
 export const backend: Backend = {
+  getMessages: callable<[string], Partial<Catalog>>("get_messages"),
   getSettings: callable<[], Settings>("get_settings"),
   updateSettings: callable<[Partial<Settings>], Settings>("update_settings"),
   clearCache: callable<[], void>("clear_cache"),

@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
+PACKAGE_DIR = Path(__file__).resolve().parents[1]
+ASSETS_DIR = PACKAGE_DIR / "assets"
+LOCALES_DIR = ASSETS_DIR / "locales"
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +32,10 @@ class AppPaths:
     @property
     def scripts_dir(self) -> Path:
         return ASSETS_DIR / "js"
+
+    @property
+    def locales_dir(self) -> Path:
+        return LOCALES_DIR
 
     @property
     def logo_file(self) -> Path:

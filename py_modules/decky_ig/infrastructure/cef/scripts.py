@@ -1,4 +1,5 @@
 import json
+from collections.abc import Mapping
 from enum import StrEnum
 from functools import cache
 from pathlib import Path
@@ -23,13 +24,16 @@ def _read(path: Path) -> str:
 
 
 SHARED = ("locales", "common")
+PageTexts = Mapping[str, Mapping[str, str]]
 
 
 class ScriptLibrary:
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, page_texts: PageTexts | None = None) -> None:
         self._directory = directory
+        self._prelude = f"const PAGE_TEXT = {json.dumps(page_texts or {})};"
 
     def build(self, script: Script, payload: object = None) -> str:
-        parts = [_read(self._directory / f"{name}.js") for name in (*SHARED, script)]
+        shared = [_read(self._directory / f"{name}.js") for name in (*SHARED, script)]
+        parts = [self._prelude, *shared]
         argument, body = json.dumps(payload), "\n".join(parts)
         return f"((payload) => {{\n{body}\n}})({argument})"

@@ -2,7 +2,8 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
-from decky_ig.domain.market import Currency, Market, SteamLocale
+from decky_ig.domain.locale import Section, Texts
+from decky_ig.domain.market import Currency, Market, SteamLanguage, SteamLocale
 from decky_ig.domain.models import (
     CacheEntry,
     CatalogEntry,
@@ -124,3 +125,7 @@ class WishlistGateway(
 
 class LogControl(Protocol):
     def reset(self) -> None: ...
+
+
+class MessageCatalog(Protocol):
+    def section(self, language: SteamLanguage, section: Section) -> Texts: ...

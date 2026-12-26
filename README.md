@@ -79,7 +79,7 @@ sudo systemctl restart plugin_loader
 - Games without an Instant Gaming offer get an "Unavailable" badge and are not searched again for at least 24 hours (until a new plugin release is installed or the cache is cleared from the Quick Access Menu).
 - The layout has not been checked on a real Steam Machine yet.
 - The currency follows your Steam country (or your Instant Gaming account when connected); the plugin never changes it. Countries priced in a currency the site lacks, such as Japan, fall back to US dollars. Amounts in another currency are converted with the exchange rates Instant Gaming publishes on its pages, so they are indicative.
-- Translations were not reviewed by native speakers. Corrections are welcome: `src/i18n/locales/` for the Quick Access Menu, `py_modules/decky_ig/assets/js/locales.js` for the badge and the refresh dialog.
+- Translations were not reviewed by native speakers. Corrections are welcome in `py_modules/decky_ig/assets/locales/<language>.json`: one file per Steam language, with a `qam` section (Quick Access Menu) and a `page` section (badge and refresh dialog). A text missing from a file falls back to the English one.
 
 ## Development
 

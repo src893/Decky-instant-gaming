@@ -1,0 +1,30 @@
+{
+  "qam": {
+    "enable": "Instant-Gaming-Preise anzeigen",
+    "enableHint": "Zeigt den Preis neben dem Steam-Preis in deiner Wunschliste an",
+    "ttl": "Aktualisierungsintervall der Preise",
+    "maintenance": "Wartung",
+    "scan": "Gesamte Wunschliste scannen",
+    "scanDone": "Spiele mit Instant-Gaming-Preis: {matched} / {total}",
+    "clearCache": "Preis-Cache leeren",
+    "cacheCleared": "Preis-Cache geleert",
+    "resetLogs": "Plugin-Protokolle zurücksetzen",
+    "logsReset": "Plugin-Protokolle zurückgesetzt",
+    "dumpLayout": "Wunschlisten-Layout protokollieren",
+    "layoutDumped": "Layout in das Plugin-Protokoll geschrieben",
+    "failed": "Aktion fehlgeschlagen, siehe Plugin-Protokoll",
+    "account": "Instant-Gaming-Konto",
+    "connectInstantGaming": "Instant Gaming verbinden",
+    "accountCurrency": "Currency",
+    "accountNotice": "You can sign in to Instant Gaming or not. Signed in, stock status, prices and the detection of your currency are much more accurate.",
+    "dismissNotice": "Close",
+    "openAccountSettings": "Instant Gaming account settings"
+  },
+  "page": {
+    "unavailable": "Nicht verfügbar",
+    "outOfStock": "Nicht auf Lager",
+    "ask": "Instant-Gaming-Preis aktualisieren?",
+    "yes": "Aktualisieren",
+    "no": "Abbrechen"
+  }
+}

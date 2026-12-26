@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
+import { pageTextPrelude } from './support.mjs';
 
 const JS_DIR = 'py_modules/decky_ig/assets/js';
 const FIXTURE = readFileSync('tests/js/fixtures/wishlist-row.html', 'utf8');
@@ -10,7 +11,7 @@ const LOGO = 'data:image/png;base64,AAAA';
 const read = (name) => readFileSync(`${JS_DIR}/${name}.js`, 'utf8');
 
 function script(action, payload = null) {
-  const body = `${read('locales')}\n${read('common')}\n${read(action)}`;
+  const body = `${pageTextPrelude()}\n${read('locales')}\n${read('common')}\n${read(action)}`;
   return `((payload) => {\n${body}\n})(${JSON.stringify(payload)})`;
 }
 
