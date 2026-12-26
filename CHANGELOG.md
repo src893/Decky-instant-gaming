@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- `pip-audit` is now a development dependency (hashed lock regenerated, no existing version changed): every contributor can run `python tools/verify.py --audit` after `tools/setup_dev.sh`, and the weekly audit workflow installs it from the same lock.
 - Every remaining magic number is now a named constant (Python, injected JavaScript and settings). The cache and retry delays that were duplicated across services live in `application/policies.py`.
 
 ### Fixed

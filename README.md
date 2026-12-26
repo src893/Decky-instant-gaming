@@ -108,7 +108,7 @@ The hooks mirror the CI: ruff, size limits, manifest check, Biome and `tsc` on c
 
    It prints one `PASS` / `FAIL` / `SKIP` line per gate and exits non-zero when something would turn the CI red. The gates are `ruff`, `mypy --strict`, import-linter, size limits, `pytest` with coverage, Biome, `tsc`, the JS tests, the rollup build and the names of your commits since `main`. Coverage must stay between 90 % and 100 % (the repository ruleset), on top of the 95 % gate of `pytest`. The CI also runs the tests on Python 3.13, which the tool does not.
 4. **Optional gates**, skipped with a message when their tool is missing:
-   - dependency audit: `pip install pip-audit` in the `.venv`, then `python tools/verify.py --audit` (it also runs `npm audit`);
+   - dependency audit: `pip-audit` comes with the development dependencies, so `python tools/verify.py --audit` works out of the box (it also runs `npm audit`);
    - CodeQL scan, the one GitHub runs on every push to `main`: download `codeql-bundle-linux64.tar.gz` from the [CodeQL releases](https://github.com/github/codeql-action/releases), extract it (`tar xzf`) and add the `codeql` folder to your `PATH`, check with `codeql version`, then `python tools/verify.py --codeql`. A failing scan lists each alert with its rule, file, line and message.
 5. **Push**. Every commit must follow the naming rule above; `main` is protected by a ruleset, so contributors open a pull request whose checks must pass.
 
