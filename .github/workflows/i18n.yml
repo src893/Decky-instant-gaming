@@ -1,0 +1,76 @@
+name: i18n
+
+# Generates the non-English locales with Google Cloud Translation. The result lives on
+# the orphan `i18n` branch, which is also the cache of what was already translated, so
+# only new or changed texts are ever sent. Does nothing until GCP_PROJECT is set.
+on:
+  push:
+    branches: [main]
+    paths:
+      - py_modules/decky_ig/assets/locales/english.json
+      - tools/translate.py
+      - tools/translation/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: i18n
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    if: ${{ vars.GCP_PROJECT != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The token is kept: this job pushes the `i18n` branch.
+          persist-credentials: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Check out the i18n branch, or start it
+        run: |
+          if git ls-remote --exit-code --heads origin i18n >/dev/null; then
+            git fetch --no-tags origin i18n:refs/remotes/origin/i18n
+            git worktree add -B i18n cache origin/i18n
+          else
+            git worktree add --orphan -b i18n cache
+          fi
+
+      - name: Get a short-lived Google access token
+        env:
+          KEY: ${{ secrets.GCP_TRANSLATE_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/key.json" --quiet
+          rm -f "$RUNNER_TEMP/key.json"
+          token="$(gcloud auth print-access-token)"
+          echo "::add-mask::${token}"
+          echo "GOOGLE_ACCESS_TOKEN=${token}" >> "$GITHUB_ENV"
+
+      - name: Translate what is new or changed
+        env:
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT }}
+        run: >
+          python -m tools.translate
+          --source py_modules/decky_ig/assets/locales/english.json
+          --out cache
+
+      - name: Publish on the i18n branch
+        working-directory: cache
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "locales already up to date"
+          else
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -m "chore/i18n: Update the generated locales"
+            git push origin i18n
+          fi

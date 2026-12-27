@@ -7,10 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- `tools/verify.py` runs the repository gates locally before a push (ruff, mypy, import-linter, size limits, tests with a 90-100 % coverage window, JS lint, types, tests and build, commit names, plus optional dependency audit and CodeQL scan), so contributors do not discover a red CI afterwards.
+- `tools/verify.py` runs the repository gates locally before a push (ruff, mypy, import-linter, size limits, tests coverage, JS lint, types and build, commit names, plus optional dependency for audit your code and CodeQL scan), so contributors do not discover a red CI afterwards.
 - The whole wishlist is read in one request (`dynamicstore/userdata`) instead of scrolling the page for tens of seconds. Only the app ids leave the page; the games carry no title and are matched through their English name (fetched in batches). When the request fails or returns nothing, the scroll scan is used as before. The log shows `wishlist: N games from userdata`.
-
 - `tools/check_constants.py` rejects any numeric literal other than -1, 0 and 1 that is not named by an UPPERCASE constant; it runs in `tools/verify.py` and as a pre-commit hook and a CI step. Biome's `noMagicNumbers` rule enforces the same on the TypeScript sources and `common.js`.
+- `tools/translate.py` and the `i18n` workflow generate the 28 non-English locales with Google Cloud Translation (`python -m tools.translate`). Only new or changed texts are sent; the result is kept on the orphan `i18n` branch, which also serves as the cache. Placeholders and brand names are protected, a translation that loses a placeholder is rejected.
 
 ### Changed
 

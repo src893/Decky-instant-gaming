@@ -128,6 +128,18 @@ src/                        Quick Access Menu (React)
 tests/                      pytest and node:test
 ```
 
+### Translations
+
+`py_modules/decky_ig/assets/locales/english.json` is the source of every text (sections `qam` and `page`). The other languages are generated, not written by hand: the `i18n` workflow runs `python -m tools.translate` with Google Cloud Translation whenever `english.json` changes on `main`, and keeps the result on the orphan `i18n` branch, which is also the cache (only new or changed texts are translated again). Placeholders such as `{total}` and the names Instant Gaming and Steam are protected, and a translation that loses a placeholder is rejected.
+
+To see what would be translated without any credentials:
+
+```bash
+python -m tools.translate --source py_modules/decky_ig/assets/locales/english.json --out /tmp/locales --dry-run
+```
+
+Maintainers enable the workflow once: a Google Cloud project with the Cloud Translation API, a service account with the *Cloud Translation API User* role, its JSON key as the repository secret `GCP_TRANSLATE_KEY`, and the project id as the repository variable `GCP_PROJECT`. Without that variable the workflow does nothing.
+
 ## License
 
 Released under the [BSD 3-Clause License](LICENSE).
