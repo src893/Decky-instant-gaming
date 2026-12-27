@@ -23,7 +23,7 @@ check = _load()
 @pytest.mark.parametrize(
     "subject",
     [
-        "feat/i18n: 29 languages",
+        "feature/i18n: 29 languages",
         "refactor/infrastructure: Reinforce architecture",
         "build/deps-dev: Bump javascript group",
         "Bump to 1.2.0",
@@ -38,15 +38,16 @@ def test_accepted_subjects(subject: str) -> None:
 @pytest.mark.parametrize(
     "subject",
     [
-        "feat(i18n): conventional scope",
-        "feat: no scope",
+        "feature(i18n): conventional scope",
+        "feature: no scope",
         "wip/thing: unknown type",
-        "feat/Thing: uppercase scope",
-        "feat/i18n:missing space",
-        "feat/i18n: ",
+        "feat/i18n: the short form is refused",
+        "feature/Thing: uppercase scope",
+        "feature/i18n:missing space",
+        "feature/i18n: ",
         "Harden plugin architecture",
         "Bump dependencies",
-        "feat/x: " + "y" * 100,
+        "feature/x: " + "y" * 100,
     ],
 )
 def test_refused_subjects(subject: str) -> None:

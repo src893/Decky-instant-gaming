@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-TYPES = "feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+TYPES = "feature|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
 FORMAT = re.compile(rf"^(?:{TYPES})/[a-z0-9]+(?:-[a-z0-9]+)*: \S.*$")
 VERSION_BUMP = re.compile(r"^Bump to v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$")
 MAX_LENGTH = 100
