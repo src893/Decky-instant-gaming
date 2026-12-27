@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- The 28 generated locales are no longer committed: `main` keeps `english.json` only, `python -m tools.package` takes the others from the `i18n` branch (`--locales DIR`) and refuses to build the archive when a language is missing, as the release workflow does. `python -m tools.fetch_locales` brings them into a working tree for local runs; a missing language falls back to English.
 - One store for every text: `py_modules/decky_ig/assets/locales/<language>.json` (sections `qam` and `page`) replaces the 29 QAM files bundled in the frontend and the hand-written table of `locales.js`. The backend reads it, fills any missing text from English, serves the QAM texts through a new `get_messages` call and injects the page texts into the scripts; the frontend only bundles the English file as a fallback. Language names are now a complete `SteamLanguage` enumeration with a unique page tag per language.
 - `pip-audit` is now a development dependency (hashed lock regenerated, no existing version changed): every contributor can run `python tools/verify.py --audit` after `tools/setup_dev.sh`, and the weekly audit workflow installs it from the same lock.
 - Every remaining magic number is now a named constant (Python, injected JavaScript and settings). The cache and retry delays that were duplicated across services live in `application/policies.py`.

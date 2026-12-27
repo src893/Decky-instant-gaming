@@ -10,4 +10,5 @@ fi
 python -m pip install --require-hashes -r requirements-dev.txt
 npm ci
 pre-commit install
+python -m tools.fetch_locales || echo "No generated locales yet: the plugin falls back to English."
 echo "Hooks installed. Run 'python tools/verify.py' before pushing to check what the CI checks."

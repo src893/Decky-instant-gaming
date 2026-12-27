@@ -52,8 +52,13 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+      - name: Check out the generated locales
+        run: |
+          git fetch --no-tags origin i18n:refs/remotes/origin/i18n
+          git worktree add locales origin/i18n
+
       - name: Package
-        run: python tools/package.py build
+        run: python -m tools.package build --locales locales
 
       - name: Checksum
         working-directory: build

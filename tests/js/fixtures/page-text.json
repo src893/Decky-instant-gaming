@@ -1,0 +1,72 @@
+{
+  "en": {
+    "unavailable": "Unavailable",
+    "outOfStock": "Out of stock",
+    "ask": "Refresh the Instant Gaming price?",
+    "yes": "Refresh",
+    "no": "Cancel"
+  },
+  "fr": {
+    "unavailable": "Indisponible",
+    "outOfStock": "Hors stock",
+    "ask": "Actualiser le prix Instant Gaming ?",
+    "yes": "Actualiser",
+    "no": "Annuler"
+  },
+  "zh-cn": {
+    "unavailable": "不可用",
+    "outOfStock": "缺货",
+    "ask": "刷新 Instant Gaming 价格？",
+    "yes": "刷新",
+    "no": "取消"
+  },
+  "zh-tw": {
+    "unavailable": "無法購買",
+    "outOfStock": "缺貨",
+    "ask": "要更新 Instant Gaming 價格嗎？",
+    "yes": "更新",
+    "no": "取消"
+  },
+  "pt": {
+    "unavailable": "Indisponível",
+    "outOfStock": "Esgotado",
+    "ask": "Atualizar o preço do Instant Gaming?",
+    "yes": "Atualizar",
+    "no": "Cancelar"
+  },
+  "pt-br": {
+    "unavailable": "Indisponível",
+    "outOfStock": "Esgotado",
+    "ask": "Atualizar o preço da Instant Gaming?",
+    "yes": "Atualizar",
+    "no": "Cancelar"
+  },
+  "es-419": {
+    "unavailable": "No disponible",
+    "outOfStock": "Agotado",
+    "ask": "¿Actualizar el precio de Instant Gaming?",
+    "yes": "Actualizar",
+    "no": "Cancelar"
+  },
+  "no": {
+    "unavailable": "Ikke tilgjengelig",
+    "outOfStock": "Utsolgt",
+    "ask": "Oppdatere prisen fra Instant Gaming?",
+    "yes": "Oppdater",
+    "no": "Avbryt"
+  },
+  "ja": {
+    "unavailable": "利用不可",
+    "outOfStock": "在庫切れ",
+    "ask": "Instant Gaming の価格を更新しますか？",
+    "yes": "更新",
+    "no": "キャンセル"
+  },
+  "es": {
+    "unavailable": "No disponible",
+    "outOfStock": "Agotado",
+    "ask": "¿Actualizar el precio de Instant Gaming?",
+    "yes": "Actualizar",
+    "no": "Cancelar"
+  }
+}

@@ -3,7 +3,15 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from tools.package import INCLUDED, PLUGIN_DIR, ROOT, PluginArchive
+from tools import package
+from tools.package import (
+    INCLUDED,
+    LOCALES_PATH,
+    PLUGIN_DIR,
+    REQUIRED_LOCALES,
+    ROOT,
+    PluginArchive,
+)
 
 
 @pytest.fixture
@@ -61,3 +69,86 @@ def test_version_comes_from_package_json(project: Path) -> None:
 
 def test_repository_contains_every_source_file_of_the_archive() -> None:
     assert set(PluginArchive(ROOT).missing()) <= {"dist"}
+
+
+def _generated(tmp_path: Path) -> Path:
+    generated = tmp_path / "generated"
+    generated.mkdir()
+    for name in REQUIRED_LOCALES:
+        (generated / f"{name}.json").write_text("{}", encoding="utf-8")
+    return generated
+
+
+def _with_english(project: Path) -> Path:
+    locales = project / "py_modules" / "decky_ig" / "assets" / "locales"
+    locales.mkdir(parents=True)
+    (locales / "english.json").write_text("{}", encoding="utf-8")
+    return locales
+
+
+def test_every_generated_locale_is_required(project: Path) -> None:
+    _with_english(project)
+    missing = PluginArchive(project).missing_locales()
+    assert "french" in missing
+    assert "latam" in missing
+    assert "english" not in missing
+
+
+def test_generated_locales_from_another_folder_complete_the_archive(
+    project: Path, tmp_path: Path
+) -> None:
+    _with_english(project)
+    generated = tmp_path / "generated"
+    generated.mkdir()
+    for name in REQUIRED_LOCALES:
+        (generated / f"{name}.json").write_text(
+            '{"from": "generated"}', encoding="utf-8"
+        )
+    archive = PluginArchive(project, generated)
+    assert archive.missing_locales() == []
+    names = _names(archive.write(project / "p.zip"))
+    assert f"{PLUGIN_DIR}/{LOCALES_PATH}/french.json" in names
+
+
+def test_the_repository_copy_of_a_locale_wins(project: Path, tmp_path: Path) -> None:
+    _with_english(project)
+    generated = tmp_path / "generated"
+    generated.mkdir()
+    (generated / "english.json").write_text("{}", encoding="utf-8")
+    entries = PluginArchive(project, generated).entries()
+    assert entries[f"{LOCALES_PATH}/english.json"].parent.name == "locales"
+    assert project in entries[f"{LOCALES_PATH}/english.json"].parents
+
+
+def test_main_refuses_to_package_without_every_locale(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _with_english(project)
+    monkeypatch.setattr(package, "ROOT", project)
+    assert package.main([str(project / "out")]) == 1
+    assert "missing locales" in capsys.readouterr().err
+
+
+def test_main_reports_a_missing_build(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (project / "dist" / "index.js").unlink()
+    (project / "dist").rmdir()
+    monkeypatch.setattr(package, "ROOT", project)
+    assert package.main([str(project / "out")]) == 1
+    assert "npm run build" in capsys.readouterr().err
+
+
+def test_main_packages_when_everything_is_there(
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _with_english(project)
+    generated = _generated(tmp_path)
+    monkeypatch.setattr(package, "ROOT", project)
+    out = project / "out"
+    assert package.main([str(out), "--locales", str(generated)]) == 0
+    assert (out / "Decky-instant-gaming.zip").exists()
+    assert "v9.9.9" in capsys.readouterr().out

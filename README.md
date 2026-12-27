@@ -79,7 +79,7 @@ sudo systemctl restart plugin_loader
 - Games without an Instant Gaming offer get an "Unavailable" badge and are not searched again for at least 24 hours (until a new plugin release is installed or the cache is cleared from the Quick Access Menu).
 - The layout has not been checked on a real Steam Machine yet.
 - The currency follows your Steam country (or your Instant Gaming account when connected); the plugin never changes it. Countries priced in a currency the site lacks, such as Japan, fall back to US dollars. Amounts in another currency are converted with the exchange rates Instant Gaming publishes on its pages, so they are indicative.
-- Translations were not reviewed by native speakers. Corrections are welcome in `py_modules/decky_ig/assets/locales/<language>.json`: one file per Steam language, with a `qam` section (Quick Access Menu) and a `page` section (badge and refresh dialog). A text missing from a file falls back to the English one.
+- Translations are machine-generated (Google Cloud Translation) and were not reviewed by native speakers. Corrections to the English wording go in `py_modules/decky_ig/assets/locales/english.json`; a wrong translation can be reported as an issue. A text missing for a language falls back to the English one.
 
 ## Development
 
@@ -130,7 +130,13 @@ tests/                      pytest and node:test
 
 ### Translations
 
-`py_modules/decky_ig/assets/locales/english.json` is the source of every text (sections `qam` and `page`). The other languages are generated, not written by hand: the `i18n` workflow runs `python -m tools.translate` with Google Cloud Translation whenever `english.json` changes on `main`, and keeps the result on the orphan `i18n` branch, which is also the cache (only new or changed texts are translated again). Placeholders such as `{total}` and the names Instant Gaming and Steam are protected, and a translation that loses a placeholder is rejected.
+`py_modules/decky_ig/assets/locales/english.json` is the source of every text (sections `qam` and `page`) and the only locale committed on `main`. The other languages are generated, not written by hand: the `i18n` workflow runs `python -m tools.translate` with Google Cloud Translation whenever `english.json` changes on `main`, and keeps the result on the orphan `i18n` branch, which is also the cache (only new or changed texts are translated again). Placeholders such as `{total}` and the names Instant Gaming and Steam are protected, and a translation that loses a placeholder is rejected.
+
+The release workflow packages the generated files from the `i18n` branch and fails when a language is missing. To run the plugin or `python -m tools.package` locally with every language, fetch them (`tools/setup_dev.sh` does it too, git ignores them):
+
+```bash
+python -m tools.fetch_locales
+```
 
 To see what would be translated without any credentials:
 

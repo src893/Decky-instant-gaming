@@ -83,12 +83,23 @@ def _document(language: SteamLanguage) -> dict[str, dict[str, str]]:
     return document
 
 
-def test_the_shipped_files_cover_every_language() -> None:
+def _shipped() -> list[SteamLanguage]:
+    """English always; the generated languages once fetched or generated."""
     names = {path.stem for path in LOCALES_DIR.glob("*.json")}
-    assert names == {language.value for language in SteamLanguage}
+    return [language for language in SteamLanguage if language.value in names]
 
 
-@pytest.mark.parametrize("language", list(SteamLanguage))
+def test_english_ships_with_the_repository() -> None:
+    assert SteamLanguage.ENGLISH in _shipped()
+    assert set(_document(SteamLanguage.ENGLISH)) == {s.value for s in Section}
+
+
+def test_no_shipped_file_is_unknown() -> None:
+    names = {path.stem for path in LOCALES_DIR.glob("*.json")}
+    assert names <= {language.value for language in SteamLanguage}
+
+
+@pytest.mark.parametrize("language", _shipped())
 def test_a_shipped_file_has_the_english_keys_and_placeholders(
     language: SteamLanguage,
 ) -> None:

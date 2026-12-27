@@ -53,12 +53,13 @@ test('fill replaces known placeholders and leaves unknown ones', () => {
   assert.equal(fill('{a} of {b} {c}', { a: 1, b: 'x' }), '1 of x {c}');
 });
 
-test('the page texts define the same keys in every language', () => {
+test('the page texts of the fixture have the keys of the English file', () => {
+  const { page } = JSON.parse(readFileSync('py_modules/decky_ig/assets/locales/english.json', 'utf8'));
   const { PAGE_TEXT } = pageTextFor('en');
-  assert.equal(Object.keys(PAGE_TEXT).length, STEAM_LANGUAGES.length);
   for (const texts of Object.values(PAGE_TEXT)) {
-    assert.deepEqual(Object.keys(texts), ['unavailable', 'outOfStock', 'ask', 'yes', 'no']);
+    assert.deepEqual(Object.keys(texts), Object.keys(page));
   }
+  assert.deepEqual({ ...PAGE_TEXT.en }, page);
 });
 
 test('the page language picks the right badge text', () => {
